@@ -10,6 +10,37 @@
 <meta property="og:description" content="Odoo, web, mobile and custom software. 11 shipped works, open to work.">
 <meta property="og:image" content="https://pebriancharliady.github.io/assets/og.jpg">
 <link rel="icon" href="/favicon-32x32.png">
+<style>
+/* Slow-link loader. Hidden unless the page is still loading after 600ms, so fast connections never see it.
+   It has to paint before the web fonts arrive, so it uses only system faces and draws the PEB-01 mark as lamp cells. */
+#ld { display: none; position: fixed; inset: 0; z-index: 9999; color: #eceaf0; font: 700 12px/1.4 "Arial Narrow", "Roboto Condensed", sans-serif; letter-spacing: 0.18em; text-transform: uppercase; }
+html.slow #ld { display: block; }
+#ld .ld-leaf { position: absolute; top: 0; bottom: 0; width: 50.5%; background: radial-gradient(circle at 50% 50%, #4a3f6a 0 1.5px, transparent 2px) 0 0 / 46px 46px, linear-gradient(180deg, #1f1833, #120d1d); transition: transform 0.62s cubic-bezier(0.7, 0, 0.25, 1); }
+#ld .ld-leaf.l { left: 0; border-right: 2px solid #07050c; box-shadow: inset -1px 0 #6d5d96; }
+#ld .ld-leaf.r { right: 0; border-left: 2px solid #07050c; box-shadow: inset 1px 0 #6d5d96; }
+#ld .ld-leaf::after { content: ""; position: absolute; top: 0; bottom: 0; width: 12px; background: repeating-linear-gradient(-55deg, #e0913a 0 9px, #17131f 9px 18px); opacity: 0.8; }
+#ld .ld-leaf.l::after { right: 18px; }
+#ld .ld-leaf.r::after { left: 18px; }
+#ld .ld-core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(380px, calc(100vw - 32px)); box-sizing: border-box; padding: 26px 22px 22px; display: grid; justify-items: center; gap: 18px; background: radial-gradient(circle at 50% 45%, #4a4258 0 2px, #1d1a24 2.5px 4px, transparent 4.5px) 8px 8px / 12px 12px no-repeat, radial-gradient(circle at 50% 45%, #4a4258 0 2px, #1d1a24 2.5px 4px, transparent 4.5px) calc(100% - 8px) 8px / 12px 12px no-repeat, radial-gradient(circle at 50% 45%, #4a4258 0 2px, #1d1a24 2.5px 4px, transparent 4.5px) 8px calc(100% - 8px) / 12px 12px no-repeat, radial-gradient(circle at 50% 45%, #4a4258 0 2px, #1d1a24 2.5px 4px, transparent 4.5px) calc(100% - 8px) calc(100% - 8px) / 12px 12px no-repeat, #121216; border: 1px solid #2b2a31; box-shadow: 0 0 0 6px #1b1430, 0 0 0 7px #4a3f6a, 0 18px 40px rgba(3, 2, 8, 0.6); transition: opacity 0.22s; }
+#ld .ld-gears { width: 168px; height: 112px; overflow: visible; margin: -8px 0 -6px; }
+#ld .ld-gears path { fill: #3b3157; stroke: #07050c; stroke-width: 1; }
+#ld .ld-gears circle { fill: #120d1d; stroke: #7f8c2d; stroke-width: 1.2; }
+#ld .g1 { transform-origin: -16px 2px; animation: ld-spin 2.4s linear infinite; }
+#ld .g2 { transform-origin: 16.5px -8px; animation: ld-spin 1.37s linear infinite reverse; }
+@keyframes ld-spin { to { transform: rotate(360deg); } }
+#ld .ld-mark { width: 100%; height: auto; overflow: visible; }
+#ld .ld-mark rect { fill: #2b2240; transition: fill 0.18s; }
+#ld .ld-mark rect.on { fill: #b4c93e; }
+#ld .ld-bar { width: 100%; height: 12px; border: 1px solid #7f8c2d; padding: 2px; box-sizing: border-box; }
+#ld .ld-bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(-55deg, #b4c93e 0 6px, #7f8c2d 6px 12px); transition: width 0.3s; }
+#ld .ld-row { width: 100%; display: flex; justify-content: space-between; gap: 12px; color: #aba6b6; font-variant-numeric: tabular-nums; }
+#ld .ld-row b { color: #cfe050; font-weight: 700; }
+#ld .ld-cap { color: #e0913a; text-align: center; }
+html.loader-out #ld .ld-core { opacity: 0; }
+html.loader-out #ld .ld-leaf.l { transform: translateX(-102%); transition-delay: 0.18s; }
+html.loader-out #ld .ld-leaf.r { transform: translateX(102%); transition-delay: 0.18s; }
+@media (prefers-reduced-motion: reduce) { #ld .g1, #ld .g2 { animation: none; } #ld .ld-leaf { transition: none; } }
+</style>
 <style>:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,13 +138,13 @@ a { color: inherit; }
 
 /* hatch window content */
 /* hatch unlock: latch blinks, hinges vent steam, shutter lifts, tabs power on */
-.window { animation: shutter 0.8s var(--ease-out) 0.95s backwards; }
+.window { animation: shutter 0.8s var(--ease-out) calc(0.95s + var(--boot, 0s)) backwards; }
 @keyframes shutter { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
-.latch { pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(207, 224, 80, 0.85), rgba(207, 224, 80, 0.25) 55%, transparent); opacity: 0; animation: latch 0.9s steps(1, end) 0.1s 1 both, latch-idle 4.5s ease-in-out 1s 3 forwards; }
+.latch { pointer-events: none; border-radius: 50%; background: radial-gradient(closest-side, rgba(207, 224, 80, 0.85), rgba(207, 224, 80, 0.25) 55%, transparent); opacity: 0; animation: latch 0.9s steps(1, end) calc(0.1s + var(--boot, 0s)) 1 both, latch-idle 4.5s ease-in-out calc(1s + var(--boot, 0s)) 3 forwards; }
 @keyframes latch { 0%, 22%, 45%, 68% { opacity: 0; } 11%, 33%, 56%, 80%, 100% { opacity: 0.9; } }
 @keyframes latch-idle { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.8; } }
-.stage .tab { animation: power-on 0.45s steps(1, end) 0.7s backwards; }
-.stage .tab + .tab { animation-delay: 0.8s; }
+.stage .tab { animation: power-on 0.45s steps(1, end) calc(0.7s + var(--boot, 0s)) backwards; }
+.stage .tab + .tab { animation-delay: calc(0.8s + var(--boot, 0s)); }
 @keyframes power-on { 0% { opacity: 0.6; } 25% { opacity: 1; } 45% { opacity: 0.65; } 70% { opacity: 1; } 85% { opacity: 0.8; } 100% { opacity: 1; } }
 .steam { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
   /* keep steam on the hatch surround, off the tagline and the PEB / 01 marks */
@@ -325,6 +356,156 @@ a { color: inherit; }
   .notes .min { text-align: left; }
 }
 @media (min-width: 900px) { .giant-m, .row .nm small { display: none; } }
+/* ---------- hangar bays: Services and Contact open like bay doors as they scroll in ----------
+   Built by script only when motion is allowed, so no-JS and reduced-motion visitors get the open page. */
+.bayed { position: relative; padding-top: var(--lintel); }
+.bay { position: absolute; left: 0; right: 0; top: 0; height: var(--bay-h); z-index: 6; pointer-events: none; --steel: #3b3157; --steel-hi: #5c4f80; --steel-lo: #0f0b18; }
+.bay-doors { position: absolute; inset: 0; overflow: hidden; }
+.bay.open .leafw, .bay.open .vent, .bay.open .bay-dark { visibility: hidden; }
+/* the hangar interior: dark, lit from the seam, fades as the doors run so the section resolves behind them */
+.bay-dark { position: absolute; inset: 0; background: radial-gradient(ellipse 22% 60% at 50% 0, rgba(234, 255, 176, 0.22), transparent 75%), repeating-linear-gradient(90deg, transparent 0 118px, rgba(109, 93, 150, 0.16) 118px 120px), linear-gradient(180deg, #07050c, #151022 55%, #07050c); }
+.leafw { position: absolute; inset: 0; }
+/* contact shadow each leaf throws into the opening (a gradient, not a filter: filters on moving full-width layers drop frames) */
+.leafw::after { content: ""; position: absolute; top: 0; bottom: 0; width: 56px; }
+.leafw:nth-child(2)::after { left: calc(50% + var(--t) / 2); background: linear-gradient(90deg, rgba(3, 2, 8, 0.8), transparent); }
+.leafw:nth-child(3)::after { right: calc(50% + var(--t) / 2); background: linear-gradient(270deg, rgba(3, 2, 8, 0.8), transparent); }
+.bay.moving .leafw { will-change: transform; }
+.leaf { position: absolute; top: 0; height: 100%; width: var(--leaf-w); background: linear-gradient(90deg, transparent calc(33% - 2px), #07050c calc(33% - 2px) 33%, rgba(109, 93, 150, 0.5) 33% calc(33% + 1px), transparent calc(33% + 1px)), linear-gradient(180deg, transparent calc(var(--lintel) + 236px), #07050c calc(var(--lintel) + 236px) calc(var(--lintel) + 238px), rgba(109, 93, 150, 0.45) calc(var(--lintel) + 238px) calc(var(--lintel) + 239px), transparent calc(var(--lintel) + 239px)), linear-gradient(180deg, rgba(74, 60, 116, 0.42), rgba(45, 34, 69, 0.2) 45%, rgba(18, 12, 32, 0.55)), url("assets/armour-tile.webp") 0 0 / 840px auto repeat; }
+.leaf.r { background-image: linear-gradient(90deg, transparent 67%, rgba(109, 93, 150, 0.5) 67% calc(67% + 1px), #07050c calc(67% + 1px) calc(67% + 3px), transparent calc(67% + 3px)), linear-gradient(180deg, transparent calc(var(--lintel) + 236px), #07050c calc(var(--lintel) + 236px) calc(var(--lintel) + 238px), rgba(109, 93, 150, 0.45) calc(var(--lintel) + 238px) calc(var(--lintel) + 239px), transparent calc(var(--lintel) + 239px)), linear-gradient(180deg, rgba(74, 60, 116, 0.42), rgba(45, 34, 69, 0.2) 45%, rgba(18, 12, 32, 0.55)), url("assets/armour-tile.webp"); }
+.leaf.l { left: 0; }
+.leaf.r { left: calc(50% - var(--t) / 2); background-size: auto, auto, auto, 840px auto; background-position: 0 0, 0 0, 0 0, -120px -60px; background-repeat: no-repeat, no-repeat, no-repeat, repeat; }
+.leaf svg.edge { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.leaf svg.edge .dk { stroke: #07050c; stroke-width: 6; fill: none; stroke-linejoin: miter; }
+.leaf svg.edge .hi { stroke: #8577ad; stroke-width: 1.5; fill: none; stroke-linejoin: miter; }
+/* rack: the gear teeth the lintel pinions bite into */
+.leaf .rack { position: absolute; left: 0; right: 0; top: calc(var(--lintel) - 5px * var(--k)); height: calc(22px * var(--k)); background: linear-gradient(180deg, transparent 0 calc(10px * var(--k)), #4a3f6a calc(10px * var(--k)), #2a2140 calc(13px * var(--k)), #120d1d); border-bottom: 1px solid #07050c; }
+.leaf .rack::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: calc(10px * var(--k)); background: repeating-linear-gradient(90deg, var(--steel) 0 calc(var(--pitch) / 2), transparent calc(var(--pitch) / 2) var(--pitch)); background-position-x: var(--rack-x); }
+/* door face: giant stencil split by the seam, kept aligned across both leaves */
+.leaf .mark { position: absolute; top: max(calc(var(--lintel) + 150px), 34%); transform: translate(-50%, -50%); margin: 0; font: 700 min(15vw, 30svh) / 0.82 var(--stencil); color: var(--acid); text-transform: uppercase; letter-spacing: 0.02em; white-space: nowrap; text-align: center; filter: url(#worn); opacity: 0.94; }
+.leaf.l .mark { left: calc(100% - var(--t) / 2); }
+.leaf.r .mark { left: calc(var(--t) / 2); }
+.leaf .mark span { display: inline; }
+.leaf .sub { position: absolute; top: calc(max(calc(var(--lintel) + 150px), 34%) + min(8.6vw, 17svh)); transform: translateX(-50%); font: 700 calc(13px * var(--k) + 2px) / 1 var(--label); letter-spacing: 0.32em; text-transform: uppercase; color: var(--text-dim); white-space: nowrap; }
+.leaf.l .sub { left: calc(100% - var(--t) / 2); }
+.leaf.r .sub { left: calc(var(--t) / 2); }
+.leaf .haz { position: absolute; top: calc(var(--lintel) + 236px * var(--k)); bottom: 0; width: 14px; background: repeating-linear-gradient(-55deg, var(--orange) 0 10px, #17131f 10px 20px); opacity: 0.85; }
+.leaf.l .haz { right: calc(var(--t) + 24px); }
+.leaf.r .haz { left: calc(var(--t) + 24px); background: repeating-linear-gradient(55deg, var(--orange) 0 10px, #17131f 10px 20px); }
+.leaf .rib { position: absolute; left: 0; right: 0; top: 70%; height: 22px; border-block: 1px solid #07050c; background: radial-gradient(circle at 50% 50%, #6d5d96 0 1.5px, #1d1a24 2px 3.5px, transparent 4px) 10px 50% / 44px 22px repeat-x, linear-gradient(180deg, #2c2342, #1a1428); }
+.leaf.l .tag { display: none; }
+.leaf .tag { position: absolute; top: calc(var(--lintel) + 44px * var(--k)); font: 700 11px / 1.45 var(--label); letter-spacing: 0.16em; text-transform: uppercase; padding: 6px 10px; }
+.leaf.l .tag { left: max(16px, env(safe-area-inset-left, 0px)); color: var(--acid); border-left: 0; background: linear-gradient(var(--acid-dim), var(--acid-dim)) 0 0 / 14px 1px no-repeat, linear-gradient(var(--acid-dim), var(--acid-dim)) 0 0 / 1px 14px no-repeat; }
+.leaf.r .tag { right: max(16px, env(safe-area-inset-right, 0px)); color: var(--orange); text-align: right; background: linear-gradient(var(--orange), var(--orange)) 100% 0 / 14px 1px no-repeat, linear-gradient(var(--orange), var(--orange)) 100% 0 / 1px 14px no-repeat; }
+/* lock: dogs slide into the bolt, the bolt rises into the hub */
+.bolt-well { position: absolute; left: 50%; top: var(--lintel); width: calc(180px * var(--k)); height: calc(220px * var(--k)); margin-left: calc(-90px * var(--k)); overflow: hidden; }
+.bolt { position: absolute; inset: 0; }
+.bolt i { position: absolute; left: 50%; top: 0; width: calc(34px * var(--k)); height: 100%; margin-left: calc(-17px * var(--k)); background: linear-gradient(90deg, #120d1d, #4a3f6a 30%, #6d5d96 46%, #2a2140 70%, #0c0914); border: 1px solid #07050c; z-index: 2; }
+.bolt i::after { content: ""; position: absolute; left: 3px; right: 3px; bottom: 8px; height: 22px; background: repeating-linear-gradient(-55deg, var(--orange) 0 5px, #17131f 5px 10px); }
+.bolt b { position: absolute; width: calc(74px * var(--k)); height: calc(18px * var(--k)); background: linear-gradient(180deg, #6d5d96, #3b3157 45%, #1a1428); border: 1px solid #07050c; }
+.bolt b.dl { right: 50%; }
+.bolt b.dr { left: 50%; }
+.bolt b.d1 { top: calc(84px * var(--k)); }
+.bolt b.d2 { top: calc(158px * var(--k)); }
+/* rams: hang under the lintel, push the leaves off their seal, then fold back */
+.ram { position: absolute; top: calc(var(--lintel) + 18px * var(--k)); height: calc(32px * var(--k)); width: calc(var(--cyl) + var(--stroke) + 30px); }
+.ram.l { right: calc(50% + var(--hub)); }
+.ram.r { left: calc(50% + var(--hub)); transform: scaleX(-1); }
+.ram .cyl { position: absolute; right: 0; top: 0; height: 100%; width: var(--cyl); background: linear-gradient(180deg, #1a1428, #5c4f80 30%, #8577ad 42%, #3b3157 62%, #120d1d); border: 1px solid #07050c; border-radius: 3px; z-index: 2; }
+.ram .cyl::before { content: ""; position: absolute; left: -5px; top: -3px; bottom: -3px; width: 9px; background: linear-gradient(180deg, #2a2140, #6d5d96 40%, #1a1428); border: 1px solid #07050c; border-radius: 2px; }
+.ram .cyl::after { content: ""; position: absolute; right: 18%; top: -7px; width: 10px; height: 7px; background: #2a2140; border: 1px solid #07050c; border-bottom: 0; }
+.ram .rod { position: absolute; top: 28%; height: 44%; right: calc(var(--cyl) - var(--stroke) - 6px); width: calc(var(--stroke) + 12px); background: linear-gradient(180deg, #8d889a, #f1eff6 35%, #aba6b6 60%, #5b566a); border-radius: 2px; transform-origin: 100% 50%; }
+.ram .rod::before { content: ""; position: absolute; left: -12px; top: -60%; width: 18px; height: 220%; border-radius: 50%; background: radial-gradient(circle, #07050c 0 2px, #6d5d96 2.5px 4.5px, #2a2140 5px); border: 1px solid #07050c; }
+.ram .rod { transform: translateX(var(--rest)); }
+.leaf .clevis { position: absolute; top: calc(var(--lintel) + 12px * var(--k)); width: calc(20px * var(--k)); height: calc(44px * var(--k)); background: linear-gradient(90deg, #120d1d, #4a3f6a 50%, #120d1d); border: 1px solid #07050c; }
+/* steam vents at the seam when the seal cracks */
+.vent { position: absolute; left: 50%; width: 520px; height: 150px; margin: -75px 0 0 -260px; border-radius: 50%; background: radial-gradient(closest-side, rgba(236, 234, 244, 0.7), rgba(200, 194, 220, 0.3) 45%, transparent), radial-gradient(closest-side at 30% 60%, rgba(220, 216, 232, 0.4), transparent) 0 0 / 60% 100% no-repeat, radial-gradient(closest-side at 70% 40%, rgba(220, 216, 232, 0.4), transparent) 100% 0 / 60% 100% no-repeat; opacity: 0; transform: scale(0.1, 0.3); }
+/* lintel: the fixed drive housing; stays at the top of the bay once the doors are away */
+.lintel { position: absolute; left: 0; right: 0; top: 0; height: var(--lintel); background: radial-gradient(circle at 50% 50%, #6d5d96 0 1.5px, #1d1a24 2px 3.5px, transparent 4px) 6px 7px / 36px 14px repeat-x, linear-gradient(180deg, #2c2342, #1f1833 55%, #151022); border-top: 1px solid #4a3f6a; border-bottom: 2px solid #07050c; box-shadow: 0 8px 18px -4px rgba(4, 2, 10, 0.6); }
+.lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 1px; background: rgba(127, 140, 45, 0.45); }
+.gears { position: absolute; top: 0; width: 250px; height: 104px; transform-origin: 0 0; transform: scale(var(--k)); }
+.gears.l { left: 0; }
+.gears.r { right: 0; transform-origin: 100% 0; transform: scale(calc(var(--k) * -1), var(--k)); }
+.gears svg { position: absolute; overflow: visible; }
+.gears .motor { position: absolute; left: 150px; top: 28px; width: 96px; height: 62px; background: linear-gradient(180deg, #2a2140, #120d1d); border: 1px solid #07050c; border-radius: 3px; }
+.gears .motor::before { content: ""; position: absolute; inset: 8px 10px 8px 40px; background: repeating-linear-gradient(90deg, #3b3157 0 3px, #120d1d 3px 6px); }
+.gear path { fill: var(--steel); stroke: var(--steel-lo); stroke-width: 1.2; }
+.gear .ring { fill: none; stroke: var(--steel-hi); stroke-width: 1; }
+.gear .hub { fill: #1a1428; stroke: var(--acid-dim); stroke-width: 1.2; }
+.gear .idx { fill: var(--acid); }
+.hub { position: absolute; left: 50%; top: calc(var(--lintel) / 2 - var(--hub) + 6px * var(--k)); width: calc(var(--hub) * 2); height: calc(var(--hub) * 2); margin-left: calc(var(--hub) * -1); }
+.hub .boss { position: absolute; inset: -8%; clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%); background: linear-gradient(180deg, #4a3f6a, #1a1428); }
+.hub svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.hub .lamp { position: absolute; left: 50%; top: 50%; width: 30%; height: 30%; margin: -15% 0 0 -15%; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ffd9a3, var(--orange) 45%, #6e3f12); box-shadow: 0 0 0 2px #07050c, 0 0 14px 2px rgba(224, 145, 58, 0.55); }
+.bay.unlocked .hub .lamp { background: radial-gradient(circle at 40% 35%, #f3ffc0, var(--acid-bright) 45%, #4d5619); box-shadow: 0 0 0 2px #07050c, 0 0 14px 2px rgba(207, 224, 80, 0.5); }
+.beacon { position: absolute; top: calc(var(--lintel) / 2 - 11px); width: 22px; height: 22px; border-radius: 50%; background: #3a2a1a; box-shadow: 0 0 0 2px #07050c; overflow: hidden; }
+.beacon i { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, transparent 0 55%, rgba(255, 210, 150, 0.9) 70%, var(--orange) 80%, transparent 92%); opacity: 0.25; }
+.bay.moving .beacon i { opacity: 1; }
+.bay.moving .beacon { box-shadow: 0 0 0 2px #07050c, 0 0 18px 4px rgba(224, 145, 58, 0.45); }
+.beacon.l { left: calc(262px * var(--k)); }
+.beacon.r { right: calc(262px * var(--k)); }
+.plate { position: absolute; top: 50%; transform: translateY(-50%); font: 700 12px / 1.4 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); white-space: nowrap; }
+.plate b { color: var(--acid); font-weight: 700; }
+.plate.l { left: 304px; }
+.plate.r { right: 304px; text-align: right; }
+.plate .dstate { color: var(--orange); }
+.bay.unlocked .plate .dstate { color: var(--acid-bright); }
+.plate .pct { font-variant-numeric: tabular-nums; color: var(--text-dim); }
+@media (max-width: 1099px) { .plate.l { display: none; } }
+@media (max-width: 719px) {
+  .plate { display: none; }
+  .leaf .mark { font-size: 25vw; line-height: 0.84; }
+  .leaf .mark span { display: block; }
+  .leaf .mark { top: calc(var(--lintel) + 190px); }
+  .leaf .sub { top: calc(var(--lintel) + 190px + 27vw); }
+  .leaf .tag { font-size: 10px; }
+  /* phones: a bigger, simpler machine so the doors read at arm's length */
+  .gears .motor, .gears svg:nth-of-type(1), .beacon { display: none; }
+  .vent { width: 360px; margin-left: -180px; }
+  .leaf .haz { width: 18px; }
+}
+
+/* ---------- power-on: first visit of the session. Lights stutter on, a scan bar sweeps, PEB and 01 slam into their sockets, then the hatch unlocks ---------- */
+html.loading .stage, html.loading .stage *, html.loading .stage::before, html.loading .stage::after { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+html.boot .stage::after { content: "PEB-01 · power on"; position: absolute; inset: 0; z-index: 30; pointer-events: none; display: flex; align-items: center; justify-content: center; background: radial-gradient(ellipse at 50% 45%, rgba(45, 34, 69, 0.35), transparent 60%), #07050c; color: var(--acid); font: 700 18px / 1 var(--label); letter-spacing: 0.42em; text-transform: uppercase; opacity: 0; animation: power 1.25s linear backwards; }
+@keyframes power { 0%, 16% { opacity: 1; } 18% { opacity: 0.45; } 21% { opacity: 0.95; } 28% { opacity: 0.3; } 31% { opacity: 0.8; } 42% { opacity: 0.22; } 70% { opacity: 0.08; } 100% { opacity: 0; } }
+html.boot .stage::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 2px; z-index: 31; pointer-events: none; background: var(--acid-bright); box-shadow: 0 0 22px 6px rgba(207, 224, 80, 0.45); opacity: 0; animation: sweep 0.75s cubic-bezier(0.5, 0, 0.5, 1) 0.18s backwards; }
+@keyframes sweep { 0% { top: 0; opacity: 1; } 92% { opacity: 1; } 100% { top: 100%; opacity: 0; } }
+html.boot .giant-l { animation: slam-l 0.6s cubic-bezier(0.3, 1.45, 0.55, 1) 0.42s backwards; }
+html.boot .giant-r { animation: slam-r 0.6s cubic-bezier(0.3, 1.45, 0.55, 1) 0.42s backwards; }
+@keyframes slam-l { from { transform: translateX(-125%); } to { transform: translateX(0); } }
+@keyframes slam-r { from { transform: translateX(125%); } to { transform: translateX(0); } }
+html.boot .stage { animation: thud 0.32s steps(4, end) 0.95s; }
+@keyframes thud { 0% { transform: translate(0, 0); } 25% { transform: translate(0, 4px); } 50% { transform: translate(0, -2px); } 75% { transform: translate(0, 1px); } 100% { transform: none; } }
+html.boot .stage .nav, html.boot .stage .status, html.boot .stage .tagline, html.boot .stage .tag-label { animation: lamp 0.5s steps(1, end) 0.62s backwards; }
+html.boot .stage .tagline { animation-delay: 0.78s; }
+@keyframes lamp { 0% { opacity: 0; } 30% { opacity: 1; } 45% { opacity: 0.15; } 70% { opacity: 1; } 85% { opacity: 0.5; } 100% { opacity: 1; } }
+html.boot .giant-m { animation: stamp 0.55s cubic-bezier(0.3, 1.5, 0.55, 1) 0.42s backwards; transform-origin: 50% 60%; }
+@keyframes stamp { from { transform: scale(1.5); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+
+/* ---------- phone hero: the newest part gets a full cover, the manifest folds to five rows behind a drawer ---------- */
+.more { display: none; }
+@media (max-width: 899px) {
+  .stage { gap: 16px; padding-top: 4px; }
+  .giant-m { margin-top: 4px; }
+  .tagline { font-size: 21px; max-width: 26ch; }
+  .caution-l { order: 6; display: block !important; position: static !important; width: auto !important; height: auto !important; font-size: 12px; line-height: 1.4; padding: 8px 0 0 10px; align-self: flex-start; margin-bottom: -6px; }
+  .rows li:first-child .row { grid-template-columns: 34px minmax(0, 1fr) 46px; grid-template-areas: "img img img" "no nm yr"; row-gap: 12px; padding: 4px 4px 14px; }
+  .rows li:first-child .row img { grid-area: img; width: 100%; height: auto; aspect-ratio: 16 / 10; object-position: 50% 20%; }
+  .rows li:first-child .row .no { grid-area: no; font-size: 26px; }
+  .rows li:first-child .row .nm { grid-area: nm; font: 700 21px / 1.1 var(--body); color: var(--acid); }
+  .rows li:first-child .row .yr { grid-area: yr; }
+  .rows li:first-child .row::before { content: "Latest part"; position: absolute; left: 12px; top: 14px; padding: 5px 8px; background: var(--orange); color: #17131f; font: 700 11px / 1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; }
+  .rows.clamped li:nth-child(n + 6) { display: none; }
+  .rows.unfold li:nth-child(n + 6) .row { animation: drawer-in 0.42s cubic-bezier(0.2, 0.9, 0.3, 1) backwards; animation-delay: calc(var(--i, 0) * 0.06s); }
+  @keyframes drawer-in { from { transform: translateX(-36px); opacity: 0; } }
+  .window > .more { width: 100% !important; }
+  .more { display: flex; align-items: center; justify-content: space-between; width: 100%; margin-top: 12px; min-height: 48px; padding: 0 16px; background: transparent; border: 1px solid var(--acid-dim); color: var(--acid); font: 700 15px / 1 var(--label); letter-spacing: 0.14em; text-transform: uppercase; cursor: pointer; }
+  .more:active { background: rgba(180, 201, 62, 0.1); }
+  .more .chev-d { width: 12px; height: 12px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: translateY(-3px) rotate(45deg); transition: transform 0.25s var(--ease-out); }
+  .more[aria-expanded="true"] .chev-d { transform: translateY(3px) rotate(-135deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .latch { opacity: 0.6; }
@@ -333,6 +514,87 @@ a { color: inherit; }
 
 </head>
 <body>
+<div id="ld" aria-hidden="true">
+  <div class="ld-leaf l"></div><div class="ld-leaf r"></div>
+  <div class="ld-core">
+    <svg class="ld-gears" viewBox="-60 -40 120 80"><g class="g1"></g><g class="g2"></g></svg>
+    <svg class="ld-mark" id="ld-mark"></svg>
+    <div class="ld-bar"><i id="ld-bar"></i></div>
+    <div class="ld-row"><span>Armour plates <b id="ld-n">00/00</b></span><span>Fonts <b id="ld-f">pending</b></span></div>
+    <div class="ld-cap">Slow link · bringing PEB-01 online</div>
+  </div>
+</div>
+<script>
+/* Boot controller. Holds the hero's power-on and hatch sequence until the page has loaded, shows the loader only on a slow link,
+   and plays the power-on once per session (never with reduced motion). PEB_ready(fn) runs fn when the page is live. */
+(function () {
+  var d = document.documentElement, reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches, boot = !reduce;
+  try { if (sessionStorage.getItem('peb-boot')) boot = false; sessionStorage.setItem('peb-boot', '1'); } catch (e) {}
+  window.PEB_BOOT = boot ? 950 : 0;
+  if (boot) { d.classList.add('boot'); d.style.setProperty('--boot', '0.95s'); }
+  d.classList.add('loading');
+  var ready = false, waiters = [], timer = 0;
+  window.PEB_ready = function (fn) { if (ready) fn(); else waiters.push(fn); };
+
+  function gear(n, r, cx, cy) {
+    var a = 2 * Math.PI / n, ro = r + 4, ri = r - 4, p = '';
+    for (var k = 0; k < n; k++) [[ri, -0.3], [ro, -0.14], [ro, 0.14], [ri, 0.3]].forEach(function (q, j) {
+      var t = (k + q[1]) * a; p += (k || j ? 'L' : 'M') + (cx + Math.cos(t) * q[0]).toFixed(1) + ' ' + (cy + Math.sin(t) * q[0]).toFixed(1);
+    });
+    return '<path d="' + p + 'Z"/><circle cx="' + cx + '" cy="' + cy + '" r="' + (r * 0.3).toFixed(1) + '"/>';
+  }
+  // PEB-01 as lamp cells; they light up as real files arrive
+  var G = { P: ['###.', '#..#', '#..#', '###.', '#...', '#...'], E: ['####', '#...', '###.', '#...', '#...', '####'], B: ['###.', '#..#', '###.', '#..#', '#..#', '###.'],
+    '-': ['...', '...', '###', '...', '...', '...'], '0': ['.##.', '#..#', '#..#', '#..#', '#..#', '.##.'], '1': ['.#', '##', '.#', '.#', '.#', '.#'] };
+  var cells = [];
+  function show() {
+    if (ready) return;
+    d.classList.add('slow');
+    var svg = document.getElementById('ld-mark'); if (!svg) return;
+    document.querySelector('#ld .g1').innerHTML = gear(14, 22, -16, 2);
+    document.querySelector('#ld .g2').innerHTML = gear(8, 12.5, 16.5, -8);
+    var x = 0, out = '';
+    'PEB-01'.split('').forEach(function (ch) {
+      var g = G[ch];
+      for (var c = 0; c < g[0].length; c++) for (var r = 0; r < 6; r++) if (g[r][c] === '#') out += '<rect x="' + (x + c) * 10 + '" y="' + r * 10 + '" width="8.4" height="8.4"/>';
+      x += g[0].length + 1;
+    });
+    svg.setAttribute('viewBox', '0 0 ' + (x - 1) * 10 + ' 60'); svg.innerHTML = out;
+    cells = [].slice.call(svg.querySelectorAll('rect'));
+    (function tick() {
+      if (ready) return;
+      var imgs = [].slice.call(document.images).filter(function (i) { return i.loading !== 'lazy'; });
+      var done = imgs.filter(function (i) { return i.complete; }).length, fontsOk = document.fonts && document.fonts.status === 'loaded';
+      var p = imgs.length ? (done / imgs.length) * 0.85 + (fontsOk ? 0.15 : 0) : 0.1;
+      document.getElementById('ld-n').textContent = ('0' + done).slice(-2) + '/' + ('0' + imgs.length).slice(-2);
+      document.getElementById('ld-f').textContent = fontsOk ? 'ready' : 'pending';
+      light(p);
+      timer = setTimeout(tick, 140);
+    })();
+  }
+  function light(p) {
+    document.getElementById('ld-bar').style.width = Math.round(p * 100) + '%';
+    var n = Math.round(p * cells.length);
+    cells.forEach(function (c, i) { c.classList.toggle('on', i < n); });
+  }
+  var slowT = setTimeout(show, 600);
+  function done() {
+    if (ready || d.classList.contains('loader-out')) return;
+    clearTimeout(slowT); clearTimeout(timer);
+    if (d.classList.contains('slow')) {
+      light(1);
+      setTimeout(function () { d.classList.add('loader-out'); setTimeout(finish, reduce ? 0 : 820); }, 260);
+    } else finish();
+  }
+  function finish() {
+    ready = true;
+    d.classList.remove('loading', 'slow', 'loader-out');
+    waiters.forEach(function (fn) { fn(); }); waiters = [];
+  }
+  window.addEventListener('load', done);
+  setTimeout(done, 12000);
+})();
+</script>
 <header class="stage" id="top">
   <div class="topbar">
     <nav class="at" style="--x:66;--y:26;--w:470;--h:28" aria-label="Sections">
@@ -372,7 +634,7 @@ a { color: inherit; }
   <div class="latch at" style="--x:620;--y:186;--w:38;--h:34" aria-hidden="true"></div>
   <div class="tabs" style="display:contents">
     <a class="tab at" style="--x:444;--y:184;--w:142;--h:46" href="https://www.linkedin.com/in/pebrian-charliady-191a8a173/" target="_blank" rel="noopener">LinkedIn</a>
-    <a class="tab at" style="--x:694;--y:184;--w:142;--h:46" href="/resume.pdf">Resume</a>
+    <a class="tab at" style="--x:694;--y:184;--w:142;--h:46" href="/resume-2026-11.pdf">Resume</a>
   </div>
 
   <section class="window at" id="works" style="--x:370;--y:262;--w:546;--h:300" aria-label="Works">
@@ -472,7 +734,7 @@ a { color: inherit; }
       <p class="lede">I'm based in Bandung (UTC+7) and open to full-time roles and freelance projects. LinkedIn is the fastest way to reach me, and the resume has the full history.</p>
       <div class="pulls">
         <a class="pull" href="https://www.linkedin.com/in/pebrian-charliady-191a8a173/" target="_blank" rel="noopener">LinkedIn</a>
-        <a class="pull ghost" href="/resume.pdf">Resume</a>
+        <a class="pull ghost" href="/resume-2026-11.pdf">Resume</a>
       </div>
       <div class="lines">
         <a href="https://github.com/pebriancharliady" target="_blank" rel="noopener">GitHub</a>
@@ -485,6 +747,301 @@ a { color: inherit; }
   </section>
 </main>
 
+<script>
+/* Hangar bays. Services and Contact sit behind bay doors, and scroll position (never a timer) runs the machine:
+   the lock dogs slide into the bolt, the bolt rises into the hub, two rams crack the leaves off their seal with a vent of steam,
+   then rack-and-pinion gear trains in the lintel run the leaves out of frame. Gears turn exactly as far as the racks travel.
+   Scrolling back up closes the doors again. One passive listener, rAF, transforms only; nothing runs while the page is still.
+   Reduced motion and no-JS get no doors at all. bayGate() holds a section's own reveals until its doors are open. */
+(function () {
+  var bays = [];
+  window.bayGate = function (el, fn) {
+    for (var i = 0; i < bays.length; i++) {
+      var b = bays[i];
+      if (!b.sec.contains(el)) continue;
+      if (b.open || el.getBoundingClientRect().top - b.sec.getBoundingClientRect().top > b.h) return fn();
+      b.queue.push(fn); return;
+    }
+    fn();
+  };
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  var SPECS = [
+    { sel: '#services', mark: ['Service', 'bay'], sub: 'Web · Odoo · Mobile · Custom', tagL: 'PEB-01 hangar<br>Service bay', seam: 'step' },
+    { sel: '#contact', mark: ['Launch', 'bay'], sub: 'LinkedIn · Resume · Email', tagL: 'PEB-01 hangar<br>Launch bay', seam: 'zig' }
+  ];
+  // gear geometry, all on one module so every pair meshes: pitch radius r = N * M / 2
+  var M = 5, PITCH = Math.PI * M, H0 = 104;
+  var P = { n: 12, x: 56, y: H0 - 30 }, I = { n: 16 }, G = { n: 8 };
+  P.r = P.n * M / 2; I.r = I.n * M / 2; G.r = G.n * M / 2;
+  I.y = H0 - 60; I.x = P.x + Math.sqrt(Math.pow(P.r + I.r, 2) - Math.pow(P.y - I.y, 2));
+  G.y = 58; G.x = I.x + Math.sqrt(Math.pow(I.r + G.r, 2) - Math.pow(G.y - I.y, 2));
+  // tooth phase so the teeth interleave: pinion tooth down onto the rack, each next gear offers a gap
+  P.ph = Math.PI / 2;
+  var a1 = Math.atan2(I.y - P.y, I.x - P.x), a2 = Math.atan2(G.y - I.y, G.x - I.x);
+  I.ph = a1 + Math.PI + Math.PI / I.n - (P.ph - a1) * P.r / I.r;
+  G.ph = a2 + Math.PI + Math.PI / G.n - (I.ph - a2) * I.r / G.r;
+
+  function gearSVG(g) {
+    var n = g.n, rp = g.r, rt = rp + M, rr = rp - 1.25 * M, a = 2 * Math.PI / n, R = rt + 1, d = '';
+    for (var k = 0; k < n; k++) {
+      var c = g.ph + k * a;
+      [[rr, -0.3], [rt, -0.14], [rt, 0.14], [rr, 0.3]].forEach(function (q, j) {
+        d += (k === 0 && j === 0 ? 'M' : 'L') + (Math.cos(c + q[1] * a) * q[0]).toFixed(2) + ' ' + (Math.sin(c + q[1] * a) * q[0]).toFixed(2);
+      });
+    }
+    d += 'Z';
+    var hole = rp * 0.22, holes = '';
+    d += 'M' + hole + ' 0A' + hole + ' ' + hole + ' 0 1 0 ' + (-hole) + ' 0A' + hole + ' ' + hole + ' 0 1 0 ' + hole + ' 0Z';
+    if (n >= 12) for (var h = 0; h < 5; h++) {
+      var ang = h * 2 * Math.PI / 5 + 0.3, cx = Math.cos(ang) * rp * 0.55, cy = Math.sin(ang) * rp * 0.55, lr = rp * 0.16;
+      holes += 'M' + (cx + lr).toFixed(2) + ' ' + cy.toFixed(2) + 'A' + lr + ' ' + lr + ' 0 1 0 ' + (cx - lr).toFixed(2) + ' ' + cy.toFixed(2) + 'A' + lr + ' ' + lr + ' 0 1 0 ' + (cx + lr).toFixed(2) + ' ' + cy.toFixed(2) + 'Z';
+    }
+    return '<svg class="gear" viewBox="' + (-R) + ' ' + (-R) + ' ' + 2 * R + ' ' + 2 * R + '" style="left:' + (g.x - R).toFixed(1) + 'px;top:' + (g.y - R).toFixed(1) + 'px;width:' + 2 * R + 'px;height:' + 2 * R + 'px">' +
+      '<path fill-rule="evenodd" d="' + d + holes + '"/><circle class="ring" r="' + (rr - 2.5).toFixed(1) + '"/><circle class="hub" r="' + (hole + 2.5).toFixed(1) + '"/>' +
+      '<circle class="idx" cx="' + (Math.cos(g.ph) * rp * 0.8).toFixed(2) + '" cy="' + (Math.sin(g.ph) * rp * 0.8).toFixed(2) + '" r="2.2"/></svg>';
+  }
+  function hubSVG() {
+    var d = '', n = 8, a = 2 * Math.PI / n;
+    for (var k = 0; k < n; k++) {
+      var c = k * a;
+      [[34, -0.32], [44, -0.2], [44, 0.2], [34, 0.32]].forEach(function (q, j) {
+        d += (k === 0 && j === 0 ? 'M' : 'L') + (Math.cos(c + q[1] * a) * q[0]).toFixed(2) + ' ' + (Math.sin(c + q[1] * a) * q[0]).toFixed(2);
+      });
+    }
+    return '<svg viewBox="-50 -50 100 100"><g class="gear"><path d="' + d + 'Z"/><circle class="ring" r="30"/><circle class="ring" r="21"/></g></svg>';
+  }
+  function clusterHTML() {
+    return '<div class="motor"></div>' + gearSVG(G) + gearSVG(I) + gearSVG(P);
+  }
+  function leafHTML(s, side) {
+    return '<div class="leafw"><div class="leaf ' + side + '"><div class="rib"></div><div class="rack"></div><div class="haz"></div>' +
+      '<p class="mark"><span>' + s.mark[0] + '</span> <span>' + s.mark[1] + '</span></p><span class="sub">' + s.sub + '</span>' +
+      (side === 'l' ? '<span class="tag">' + s.tagL + '</span>' : '<span class="tag">Caution<br>Doors move on scroll</span>') +
+      '<div class="clevis"></div><svg class="edge" aria-hidden="true"><path class="dk"/><path class="hi"/></svg></div></div>';
+  }
+
+  SPECS.forEach(function (s) {
+    var sec = document.querySelector(s.sel); if (!sec) return;
+    sec.classList.add('bayed');
+    var el = document.createElement('div');
+    el.className = 'bay'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML = '<div class="bay-doors"><div class="bay-dark"></div>' + leafHTML(s, 'l') + leafHTML(s, 'r') +
+      '<div class="vent"></div><div class="vent"></div><div class="vent"></div><div class="vent"></div>' +
+      '<div class="bolt-well"><div class="bolt"><b class="dl d1"></b><b class="dr d1"></b><b class="dl d2"></b><b class="dr d2"></b><i></i></div></div></div>' +
+      '<div class="ram l"><div class="rod"></div><div class="cyl"></div></div><div class="ram r"><div class="rod"></div><div class="cyl"></div></div>' +
+      '<div class="lintel"><div class="gears l">' + clusterHTML() + '</div><div class="gears r">' + clusterHTML() + '</div>' +
+      '<span class="beacon l"><i></i></span><span class="beacon r"><i></i></span>' +
+      '<span class="plate l"><b>PEB-01 hangar</b><br>' + s.mark.join(' ') + '</span>' +
+      '<span class="plate r">Doors <span class="dstate">sealed</span><br><span class="pct">000%</span></span>' +
+      '<div class="hub"><div class="boss"></div>' + hubSVG() + '<span class="lamp"></span></div></div>';
+    sec.insertBefore(el, sec.firstChild);
+    var q = function (c) { return el.querySelector(c); }, qa = function (c) { return el.querySelectorAll(c); };
+    bays.push({
+      sec: sec, el: el, s: s, p: -1, open: false, queue: [], state: '',
+      L: q('.leaf.l'), R: q('.leaf.r'), dark: q('.bay-dark'), bolt: q('.bolt'), dl: qa('.bolt .dl'), dr: qa('.bolt .dr'),
+      rods: qa('.ram .rod'), vents: qa('.vent'), ring: q('.hub svg'), beacons: qa('.beacon i'),
+      gP: qa('.gears svg:nth-of-type(3)'), gI: qa('.gears svg:nth-of-type(2)'), gG: qa('.gears svg:nth-of-type(1)'),
+      st: q('.plate .dstate'), pct: q('.plate .pct')
+    });
+  });
+  if (!bays.length) return;
+
+  // seam profiles: [fraction of height, offset in half-teeth]; px chamfers make the steps read as machined
+  function seam(kind, Y, T) {
+    var h = T / 2, pts = [[0, 0], [0.24 * Y, 0]];
+    if (kind === 'step') {
+      [[0.24, 1], [0.44, -1], [0.64, 1], [0.84, -1]].forEach(function (st, i) {
+        var y = st[0] * Y, prev = i === 0 ? 0 : -st[1];
+        pts.push([y + (i === 0 ? 0 : 0), prev * h]); pts.push([y + T * (i === 0 ? 1 : 2), st[1] * h]);
+      });
+      pts.push([Y, -h]);
+    } else {
+      var y = 0.24 * Y, sgn = 1;
+      while (y < Y) { y = Math.min(Y, y + 0.075 * Y); pts.push([y, sgn * h]); sgn = -sgn; }
+    }
+    return pts;
+  }
+
+  var vh = 0, W = 0;
+  function layout() {
+    vh = document.documentElement.clientHeight; W = document.documentElement.clientWidth;
+    var k = W < 720 ? 0.8 : W < 1100 ? 0.86 : 1, T = Math.round(32 * k), H = Math.round(H0 * k);
+    var hub = Math.round(50 * k), cyl = Math.round(150 * k), stroke = Math.round(130 * k);
+    var maxY = document.documentElement.scrollHeight - vh;
+    bays.forEach(function (b) {
+      var st = b.el.style, w = b.sec.clientWidth, hh = Math.min(vh, b.sec.offsetHeight), half = T / 2;
+      b.h = hh; b.k = k; b.T = w / 2 + half + 12; b.S = stroke;
+      st.setProperty('--k', k); st.setProperty('--t', T + 'px'); st.setProperty('--bay-h', hh + 'px');
+      st.setProperty('--leaf-w', (w / 2 + half) + 'px'); st.setProperty('--hub', hub + 'px');
+      st.setProperty('--cyl', cyl + 'px'); st.setProperty('--stroke', stroke + 'px'); st.setProperty('--pitch', (PITCH * k).toFixed(3) + 'px');
+      st.setProperty('--rest', '0px');
+      b.sec.style.setProperty('--lintel', H + 'px'); st.setProperty('--lintel', H + 'px');
+      // rack phase: a gap sits under each pinion when the doors are shut
+      var px = P.x * k, pitch = PITCH * k;
+      b.L.querySelector('.rack').style.setProperty('--rack-x', (px - 0.75 * pitch).toFixed(2) + 'px');
+      b.R.querySelector('.rack').style.setProperty('--rack-x', ((w - px) - (w / 2 - half) - 0.75 * pitch).toFixed(2) + 'px');
+      // clip both leaves to the seam and stroke their edges
+      var pts = seam(b.s.seam, hh, T), lw = w / 2 + half;
+      var lp = pts.map(function (p) { return [w / 2 + p[1], p[0]]; }), rp = pts.map(function (p) { return [half + p[1], p[0]]; });
+      var fmt = function (a) { return a.map(function (p) { return p[0].toFixed(1) + 'px ' + p[1].toFixed(1) + 'px'; }).join(','); };
+      b.L.style.clipPath = 'polygon(0 0,' + fmt(lp) + ',0 ' + hh + 'px)';
+      b.R.style.clipPath = 'polygon(' + lw + 'px 0,' + lw + 'px ' + hh + 'px,' + fmt(rp.slice().reverse()) + ')';
+      var path = function (a) { return 'M' + a.map(function (p) { return p[0].toFixed(1) + ' ' + p[1].toFixed(1); }).join('L'); };
+      [[b.L, lp, -4], [b.R, rp, 4]].forEach(function (x) { var ps = x[0].querySelectorAll('svg.edge path'); ps[0].setAttribute('d', path(x[1])); ps[1].setAttribute('d', path(x[1].map(function (p) { return [p[0] + x[2], p[1]]; }))); });
+      // clevis on each leaf sits at the rod eye when the ram is home
+      var eye = w / 2 - hub - cyl - 9 * k;
+      b.L.querySelector('.clevis').style.left = (eye - 3 - 18 * k) + 'px';
+      b.R.querySelector('.clevis').style.left = (w - eye + 3 - (w / 2 - half)) + 'px';
+      b.vents.forEach(function (v, i) { v.style.top = (H + 70 * k + i * (hh - H) * 0.22) + 'px'; });
+      // scroll range: doors start as the bay enters, finish with its top near the top of the screen (or at page end)
+      var top = b.sec.getBoundingClientRect().top + window.scrollY;
+      b.y1 = Math.min(top - (W < 720 ? 0.06 : 0.02) * vh, maxY - 2);
+      b.y0 = Math.min(top - (W < 720 ? 0.9 : 0.74) * vh, b.y1 - 0.45 * vh);
+      b.p = -1;
+    });
+    frame();
+  }
+
+  function seg(p, a, b) { return p <= a ? 0 : p >= b ? 1 : (p - a) / (b - a); }
+  function smooth(x) { return x * x * (3 - 2 * x); }
+  function render(b, p) {
+    var k = b.k, u1 = smooth(seg(p, 0, 0.07)), u2 = smooth(seg(p, 0.04, 0.13));
+    var uc = 0.5 - Math.cos(Math.PI * seg(p, 0.13, 0.28)) / 2, ur = 0.5 - Math.cos(Math.PI * seg(p, 0.28, 0.96)) / 2;
+    var d = b.S * uc + (b.T - b.S) * ur;
+    var ext = p < 0.28 ? b.S * uc : b.S * (1 - smooth(seg(p, 0.5, 0.86)));
+    b.L.parentNode.style.transform = 'translate3d(' + (-d).toFixed(1) + 'px,0,0)';
+    b.R.parentNode.style.transform = 'translate3d(' + d.toFixed(1) + 'px,0,0)';
+    b.dark.style.opacity = (1 - smooth(seg(p, 0.3, 0.8))).toFixed(3);
+    var dog = (74 * k * u1).toFixed(1);
+    b.dl.forEach(function (e) { e.style.transform = 'translateX(' + dog + 'px)'; });
+    b.dr.forEach(function (e) { e.style.transform = 'translateX(' + (-dog) + 'px)'; });
+    b.bolt.style.transform = 'translateY(' + (-102 * u2) + '%)';
+    b.ring.style.transform = 'rotate(' + (u2 * 67.5) + 'deg)';
+    b.rods.forEach(function (r) { r.style.transform = 'translateX(' + (-ext).toFixed(1) + 'px)'; });
+    var th = d / (P.r * k) * 57.29578;
+    b.gP.forEach(function (g) { g.style.transform = 'rotate(' + th.toFixed(2) + 'deg)'; });
+    b.gI.forEach(function (g) { g.style.transform = 'rotate(' + (-th * P.r / I.r).toFixed(2) + 'deg)'; });
+    b.gG.forEach(function (g) { g.style.transform = 'rotate(' + (th * P.r / G.r).toFixed(2) + 'deg)'; });
+    b.beacons.forEach(function (e) { e.style.transform = 'rotate(' + (p * 1800).toFixed(1) + 'deg)'; });
+    var v = seg(p, 0.11, 0.46);
+    b.vents.forEach(function (e, i) {
+      var vi = Math.max(0, Math.min(1, v * 1.25 - i * 0.12));
+      e.style.opacity = (Math.sin(vi * Math.PI) * (k < 0.85 ? 0.45 : 0.75)).toFixed(3);
+      e.style.transform = 'translateY(' + (-30 * vi * k).toFixed(1) + 'px) scale(' + (0.1 + vi * 1.3 * k).toFixed(3) + ',' + (0.3 + vi * 0.9).toFixed(3) + ')';
+    });
+    var state = p <= 0.004 ? 'sealed' : p < 0.13 ? 'unlocking' : p < 0.995 ? 'opening' : 'open';
+    if (state !== b.state) {
+      b.state = state; b.st.textContent = state;
+      b.el.classList.toggle('unlocked', p >= 0.13);
+      b.el.classList.toggle('moving', state === 'unlocking' || state === 'opening');
+      b.el.classList.toggle('open', state === 'open');
+    }
+    var pc = String(Math.round(d / b.T * 100)); b.pct.textContent = ('00' + pc).slice(-3) + '%';
+    if (p >= 0.88 && !b.open) { b.open = true; var qq = b.queue; b.queue = []; qq.forEach(function (fn) { fn(); }); }
+    else if (p < 0.4 && b.open) b.open = false;
+  }
+  var ticking = false;
+  function frame() {
+    ticking = false;
+    var y = window.scrollY;
+    bays.forEach(function (b) {
+      var p = Math.min(Math.max((y - b.y0) / (b.y1 - b.y0), 0), 1);
+      if (p !== b.p) { b.p = p; render(b, p); }
+    });
+  }
+  window.addEventListener('scroll', function () { if (!ticking) { ticking = true; requestAnimationFrame(frame); } }, { passive: true });
+  var rt; window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(layout, 120); });
+  if (window.ResizeObserver) { var lastH = 0; new ResizeObserver(function () { var h = document.body.scrollHeight; if (Math.abs(h - lastH) < 2) return; lastH = h; clearTimeout(rt); rt = setTimeout(layout, 120); }).observe(document.body); }
+  window.addEventListener('load', layout);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
+  layout();
+})();
+</script>
+<script>
+/* Smooth scroll for mouse wheels and in-page links on desktop. Touch keeps the phone's own momentum scrolling.
+   Wheel input eases toward its target; keyboard, scrollbar drags and scrollable panels (the works manifest) stay native. */
+(function () {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !window.matchMedia('(pointer: fine)').matches) return;
+  var target = 0, cur = 0, raf = 0, root = document.documentElement;
+  root.style.scrollBehavior = 'auto';
+  function maxY() { return root.scrollHeight - window.innerHeight; }
+  function inner(el, dy) {
+    for (; el && el !== document.body && el !== root; el = el.parentElement) {
+      if (el.scrollHeight <= el.clientHeight + 1) continue;
+      var oy = getComputedStyle(el).overflowY;
+      if (oy !== 'auto' && oy !== 'scroll') continue;
+      if (dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 0) return true;
+    }
+    return false;
+  }
+  function step() {
+    cur += (target - cur) * 0.11;
+    if (Math.abs(target - cur) < 0.6) cur = target;
+    window.scrollTo(0, cur);
+    raf = cur === target ? 0 : requestAnimationFrame(step);
+  }
+  function go(y) {
+    if (!raf) cur = window.scrollY;
+    target = Math.max(0, Math.min(maxY(), y));
+    if (!raf) raf = requestAnimationFrame(step);
+  }
+  window.addEventListener('wheel', function (e) {
+    if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY) || inner(e.target, e.deltaY)) return;
+    e.preventDefault();
+    var dy = e.deltaY * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? window.innerHeight : 1);
+    go((raf ? target : window.scrollY) + dy);
+  }, { passive: false });
+  function stop() { if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+  window.addEventListener('keydown', stop);
+  window.addEventListener('pointerdown', stop);
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href^="#"]');
+    if (!a || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey) return;
+    var id = decodeURIComponent(a.getAttribute('href').slice(1)), el = id ? document.getElementById(id) : null;
+    if (id && !el) return;
+    e.preventDefault();
+    go(el ? el.getBoundingClientRect().top + window.scrollY : 0);
+    if (history.pushState) history.pushState(null, '', '#' + id);
+  });
+})();
+
+/* Phone hero: fold the manifest to five parts behind a drawer button (all eleven stay in the markup and show without JS). */
+(function () {
+  var rows = document.getElementById('rows'), win = document.getElementById('works');
+  if (!rows || !win) return;
+  var n = rows.children.length, btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'more'; btn.setAttribute('aria-controls', 'rows'); btn.setAttribute('aria-expanded', 'false');
+  btn.innerHTML = '<span>Show all ' + n + ' parts</span><span class="chev-d" aria-hidden="true"></span>';
+  [].forEach.call(rows.children, function (li, i) { if (i >= 5) li.style.setProperty('--i', i - 5); });
+  win.appendChild(btn);
+  rows.classList.add('clamped');
+  btn.addEventListener('click', function () {
+    var open = btn.getAttribute('aria-expanded') !== 'true';
+    btn.setAttribute('aria-expanded', String(open));
+    btn.firstChild.textContent = open ? 'Show fewer parts' : 'Show all ' + n + ' parts';
+    rows.classList.toggle('clamped', !open);
+    rows.classList.toggle('unfold', open);
+    if (!open) { var t = win.getBoundingClientRect().top; if (t < 0) window.scrollBy(0, t - 16); }
+  });
+})();
+
+/* Power-on can be skipped: any tap, key or wheel during the first seconds jumps the hero to its settled state. */
+(function () {
+  if (!window.PEB_BOOT) return;
+  var stage = document.querySelector('.stage'), armed = true;
+  function skip() {
+    if (!armed || document.documentElement.classList.contains('loading')) return;
+    armed = false;
+    if (document.getAnimations) document.getAnimations().forEach(function (a) {
+      var t = a.effect && a.effect.target;
+      if (t && (t === stage || stage.contains(t)) && a.effect.getTiming().iterations !== Infinity) a.finish();
+    });
+  }
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(function (ev) { window.addEventListener(ev, skip, { passive: true, once: true }); });
+  window.PEB_ready(function () { setTimeout(function () { armed = false; }, 2600); });
+})();
+</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // unregister the old Gatsby offline service worker so returning visitors get this page
@@ -620,8 +1177,10 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().the
   window.addEventListener('resize', resize);
 
   // unlock sequence: hinges blow as the latch releases, then the latch exhales
-  setTimeout(function () { var e = emitters(); burst(e.left.concat(e.right), 26, 1.1); }, 650);
-  setTimeout(function () { var e = emitters(); burst(e.latch, 16, 0.4); }, 1050);
+  window.PEB_ready(function () {
+    setTimeout(function () { var e = emitters(); burst(e.left.concat(e.right), 26, 1.1); }, 650 + window.PEB_BOOT);
+    setTimeout(function () { var e = emitters(); burst(e.latch, 16, 0.4); }, 1050 + window.PEB_BOOT);
+  });
 
   // idle venting: one hinge hisses now and then, only while the hatch is on screen
   if ('IntersectionObserver' in window) {
@@ -686,7 +1245,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().the
       if (!e.isIntersecting) return;
       var el = e.target, sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : 0;
       if (el.classList.contains('drawer')) el.style.setProperty('--d', Math.min(sib, 5) * 0.07 + 's');
-      el.classList.add('in'); io.unobserve(el);
+      io.unobserve(el); window.bayGate(el, function () { el.classList.add('in'); });
     });
   }, { rootMargin: '0px 0px -12% 0px' });
   document.querySelectorAll('main .st, .drawer').forEach(function (el) {
@@ -722,7 +1281,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().the
     c.addEventListener('mouseenter', on(true)); c.addEventListener('mouseleave', on(false));
   });
   if (!reduce && 'IntersectionObserver' in window) {
-    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { shown = true; svg.classList.add('on'); io.disconnect(); } }, { rootMargin: '0px 0px -20% 0px' });
+    var io = new IntersectionObserver(function (en) { if (en[0].isIntersecting) { io.disconnect(); window.bayGate(sheet, function () { shown = true; svg.classList.add('on'); }); } }, { rootMargin: '0px 0px -20% 0px' });
     io.observe(sheet);
   } else shown = true;
   draw();
