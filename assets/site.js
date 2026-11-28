@@ -52,7 +52,7 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.getRegistrations().the
   document.head.appendChild(s);
 })();
 
-/* 3D machinery: one WebGL renderer, three small scenes, copied into slot canvases. Renders only visible slots, ~20fps idle, full rate while scrolling. */
+/* 3D machinery: one WebGL renderer draws the PEB-01 unit as a hidden-line wireframe into each visible slot. A scan band sweeps the hull; scrolling turns the unit. ~20fps idle, full rate while scrolling. */
 function start3D() {
   if (!window.THREE || window.innerWidth < 900) return;
   var slots = [].slice.call(document.querySelectorAll('.mech'));
@@ -61,122 +61,157 @@ function start3D() {
   var renderer;
   try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
   renderer.setClearColor(0x000000, 0);
-  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.localClippingEnabled = true;
   var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
-  var C = { plate: 0x3a2d5c, steel: 0x24212e, dark: 0x15141b, acid: 0xb4c93e, orange: 0xe0913a };
-  function mat(color, metal, rough, emissive) {
-    var m = new THREE.MeshStandardMaterial({ color: color, metalness: metal, roughness: rough, emissive: emissive || 0x000000, emissiveIntensity: emissive ? 0.9 : 0 });
-    m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear(); return m;
-  }
-  function rig(scene) {
-    scene.add(new THREE.HemisphereLight(0xcfc6ff, 0x120d1c, 0.9));
-    var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 6, 5); scene.add(key);
-    var rim = new THREE.PointLight(0xb4c93e, 1.4, 20); rim.position.set(-4, -2, 3); scene.add(rim);
-    var warm = new THREE.PointLight(0xe0913a, 0.8, 18); warm.position.set(3, -4, -2); scene.add(warm);
-  }
-  function gearGeo(teeth, rPitch, depth) {
-    var shape = new THREE.Shape(), rOut = rPitch + 0.09, rIn = rPitch - 0.11, step = Math.PI * 2 / teeth;
-    for (var i = 0; i < teeth; i++) {
-      var a = i * step;
-      var pts = [[rIn, a], [rOut, a + step * 0.22], [rOut, a + step * 0.48], [rIn, a + step * 0.7]];
-      pts.forEach(function (q, j) { var x = Math.cos(q[1]) * q[0], y = Math.sin(q[1]) * q[0]; (i === 0 && j === 0) ? shape.moveTo(x, y) : shape.lineTo(x, y); });
+/* PEB-01 unit: an original humanoid mecha built from tapered slabs. Shared by the live 3D views and the blueprint generator.
+   Units are metres, feet at y = 0, facing +z. */
+function buildMecha(THREE) {
+  var root = new THREE.Group(), parts = {}, meshes = [];
+
+  // tapered box: bottom w1 x d1, top w2 x d2, height h, base at y=0; skew shifts the top along z
+  function slab(w1, d1, w2, d2, h, skew) {
+    var g = new THREE.BoxGeometry(1, h, 1, 1, 1, 1), p = g.attributes.position;
+    for (var i = 0; i < p.count; i++) {
+      var y = p.getY(i), top = y > 0;
+      p.setX(i, p.getX(i) * (top ? w2 : w1));
+      p.setZ(i, p.getZ(i) * (top ? d2 : d1) + (top ? (skew || 0) : 0));
+      p.setY(i, y + h / 2);
     }
-    shape.closePath();
-    var hole = new THREE.Path(); hole.absarc(0, 0, rPitch * 0.28, 0, Math.PI * 2, true); shape.holes.push(hole);
-    for (var k = 0; k < 5; k++) {
-      var h = new THREE.Path(), ang = k * Math.PI * 2 / 5, rr = rPitch * 0.58;
-      h.absarc(Math.cos(ang) * rr, Math.sin(ang) * rr, rPitch * 0.14, 0, Math.PI * 2, true); shape.holes.push(h);
-    }
-    var g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 1, curveSegments: 18 });
-    g.center(); return g;
+    g.computeVertexNormals(); return g;
   }
+  function add(parent, geo, x, y, z, rx, ry, rz, tag) {
+    var m = new THREE.Mesh(geo); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0);
+    m.userData.tag = tag || 'hull'; parent.add(m); meshes.push(m); return m;
+  }
+  function joint(name, parent, x, y, z) { var j = new THREE.Group(); j.name = name; j.position.set(x, y, z); parent.add(j); parts[name] = j; return j; }
 
-  // --- scene 1: gear train (services)
-  function gears() {
-    var scene = new THREE.Scene(); rig(scene);
-    var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0.6, -0.4, 9.6); cam.lookAt(0.25, 0.1, 0);
-    var group = new THREE.Group(); group.rotation.set(-0.35, 0.45, 0.1); scene.add(group);
-    var m = 0.1; // module: pitch radius = teeth * m / 2
-    var spec = [[24, C.plate, 0x000000], [14, C.steel, 0x000000], [10, C.plate, 0x000000], [18, C.steel, 0x000000]];
-    var gs = [], x = -1.05, y = 0.35, prev = null, angle = -0.55;
-    spec.forEach(function (sp, i) {
-      var r = sp[0] * m / 2, g = new THREE.Mesh(gearGeo(sp[0], r, 0.32), mat(sp[1], 0.6, 0.55));
-      if (prev) { var d = prev.r + r; x = prev.x + Math.cos(angle) * d; y = prev.y + Math.sin(angle) * d; angle += 1.1; }
-      g.position.set(x, y, (i % 2) * 0.05);
-      var hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.22, r * 0.22, 0.5, 20), mat(C.dark, 0.6, 0.5));
-      hub.rotation.x = Math.PI / 2; g.add(hub);
-      var cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.12, r * 0.12, 0.54, 16), mat(C.acid, 0.2, 0.4, i === 0 ? C.acid : 0));
-      cap.rotation.x = Math.PI / 2; g.add(cap);
-      group.add(g);
-      var item = { mesh: g, r: r, x: x, y: y, teeth: sp[0], dir: i % 2 ? -1 : 1, phase: i % 2 ? Math.PI / sp[0] : 0 };
-      gs.push(item); prev = item;
+  // pelvis and spine
+  var hips = joint('hips', root, 0, 3.55, 0);
+  add(hips, slab(0.78, 0.56, 1.02, 0.62, 0.5), 0, 0, 0);
+  add(hips, slab(0.3, 0.26, 0.4, 0.3, 0.42, 0.05), 0, -0.3, 0.2); // codpiece
+  var torso = joint('torso', hips, 0, 0.55, 0);
+  add(torso, new THREE.CylinderGeometry(0.28, 0.34, 0.55, 8, 1), 0, 0.27, 0);
+  add(torso, new THREE.TorusGeometry(0.33, 0.04, 4, 8), 0, 0.2, 0, Math.PI / 2);
+  add(torso, slab(0.74, 0.6, 1.42, 0.82, 1.3, 0.14), 0, 0.5, 0);                // chest
+  add(torso, slab(0.5, 0.1, 0.96, 0.1, 0.9, 0.02), 0, 0.74, 0.44, -0.08);        // breastplate
+  add(torso, new THREE.IcosahedronGeometry(0.15, 0), 0, 1.0, 0.56, 0, 0, 0, 'core');
+  add(torso, slab(0.5, 0.46, 0.66, 0.56, 0.3), 0, 1.8, -0.02);                    // collar
+  add(torso, new THREE.CylinderGeometry(0.13, 0.13, 0.9, 8), 0, 1.25, -0.62, Math.PI / 2 - 0.25, 0, 0, 'accent'); // dorsal coupling
+  add(torso, new THREE.CylinderGeometry(0.2, 0.2, 0.22, 8), 0, 1.4, -0.98, Math.PI / 2 - 0.25, 0, 0, 'accent');
+
+  // shoulder pylons: tall angled blocks
+  [-1, 1].forEach(function (s) {
+    var sh = joint(s < 0 ? 'shoulderR' : 'shoulderL', torso, s * 0.84, 1.62, 0);
+    add(sh, slab(0.5, 0.62, 0.16, 0.34, 1.0, -0.12), s * 0.08, -0.12, -0.04, 0, 0, s * 0.1, 'accent');
+    add(sh, slab(0.14, 0.66, 0.1, 0.4, 0.7), s * 0.3, -0.2, -0.04, 0, 0, -s * 0.18, 'accent');
+    // arm
+    var up = joint(s < 0 ? 'armR' : 'armL', sh, s * 0.12, -0.3, 0.02); up.rotation.z = s * 0.06;
+    add(up, new THREE.CylinderGeometry(0.17, 0.14, 1.45, 8), 0, -0.75, 0);
+    var el = joint(s < 0 ? 'elbowR' : 'elbowL', up, 0, -1.5, 0); el.rotation.x = -0.12;
+    add(el, new THREE.SphereGeometry(0.15, 8, 4), 0, 0, 0);
+    add(el, slab(0.2, 0.24, 0.3, 0.34, 1.3), 0, -1.38, 0);
+    add(el, slab(0.05, 0.42, 0.05, 0.22, 0.9), s * 0.17, -1.2, -0.02, 0, 0, 0, 'accent'); // forearm fin
+    add(el, slab(0.2, 0.26, 0.22, 0.24, 0.4), 0, -1.8, 0.02);                       // hand
+    for (var f = 0; f < 3; f++) add(el, slab(0.05, 0.06, 0.04, 0.05, 0.34), -0.06 + f * 0.06, -2.1, 0.09, 0.12);
+  });
+
+  // head: long helm, visor slit, jaw, two swept fins
+  var neck = joint('neck', torso, 0, 2.08, 0.1); neck.rotation.x = 0.22;
+  add(neck, new THREE.CylinderGeometry(0.13, 0.17, 0.3, 8), 0, 0.12, 0);
+  var head = joint('head', neck, 0, 0.3, 0.02); head.rotation.x = -0.18; head.scale.setScalar(1.35);
+  add(head, slab(0.36, 0.58, 0.3, 0.44, 0.42, 0.08), 0, 0, 0);                         // cranium
+  [-1, 1].forEach(function (s) { add(head, slab(0.04, 0.42, 0.04, 0.3, 0.34, 0.04), s * 0.2, -0.04, 0.06, 0, 0, s * 0.12, 'accent'); }); // cheek plates
+  add(head, slab(0.18, 0.24, 0.3, 0.3, 0.26, 0.08), 0, -0.1, 0.33, -0.25);           // snout / jaw
+  add(head, new THREE.BoxGeometry(0.36, 0.028, 0.06), 0, 0.19, 0.27, 0, 0, 0, 'visor');
+  add(head, slab(0.06, 0.34, 0.02, 0.06, 0.62, -0.36), 0, 0.38, 0.08, -0.35, 0, 0, 'accent'); // crest fin
+  [-1, 1].forEach(function (s) { add(head, slab(0.04, 0.2, 0.01, 0.04, 0.4, -0.3), s * 0.2, 0.28, -0.06, -0.6, 0, -s * 0.45, 'accent'); });
+  add(head, slab(0.44, 0.08, 0.36, 0.06, 0.16), 0, -0.2, 0.18);                       // chin guard
+
+  // legs: long thighs, knee guards, swept shins, wedge feet
+  [-1, 1].forEach(function (s) {
+    var th = joint(s < 0 ? 'thighR' : 'thighL', hips, s * 0.3, 0.05, 0);
+    add(th, slab(0.3, 0.36, 0.42, 0.48, 1.55), 0, -1.6, 0);
+    var kn = joint(s < 0 ? 'kneeR' : 'kneeL', th, 0, -1.62, 0.04);
+    add(kn, slab(0.28, 0.16, 0.36, 0.2, 0.46, 0.1), 0, -0.14, 0.22, 0, 0, 0, 'accent');
+    add(kn, slab(0.26, 0.32, 0.38, 0.44, 1.6, 0.06), 0, -1.68, -0.02);
+    add(kn, slab(0.05, 0.26, 0.05, 0.5, 1.1, -0.16), 0, -1.4, -0.3, 0, 0, 0, 'accent'); // calf fin
+    add(kn, slab(0.36, 0.86, 0.3, 0.46, 0.26, 0.12), 0, -1.94, 0.16);                       // foot
+  });
+
+  head.traverse(function (o) { o.userData.inHead = true; });
+  return { root: root, parts: parts, meshes: meshes };
+}
+
+
+  var COL = { hull: 0xb4c93e, accent: 0xe0913a, core: 0xe0913a, visor: 0xcfe050, fill: 0x18122a, scan: 0xf4ffc2 };
+  function unit(opts) {
+    var scene = new THREE.Scene(), u = buildMecha(THREE);
+    var fill = new THREE.MeshBasicMaterial({ color: COL.fill, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+    var glow = { core: new THREE.MeshBasicMaterial({ color: COL.core, transparent: true, opacity: 0.55 }), visor: new THREE.MeshBasicMaterial({ color: COL.visor }) };
+    var lineMat = {}, scanPlanes = [new THREE.Plane(new THREE.Vector3(0, 1, 0), 0), new THREE.Plane(new THREE.Vector3(0, -1, 0), 0)];
+    ['hull', 'accent', 'core', 'visor'].forEach(function (k) { lineMat[k] = new THREE.LineBasicMaterial({ color: COL[k], transparent: true, opacity: k === 'hull' ? 0.8 : 1 }); });
+    var scanMat = new THREE.LineBasicMaterial({ color: COL.scan, clippingPlanes: scanPlanes });
+    u.meshes.forEach(function (m) {
+      var tag = m.userData.tag;
+      m.material = glow[tag] || fill;
+      var eg = new THREE.EdgesGeometry(m.geometry, 18);
+      m.add(new THREE.LineSegments(eg, lineMat[tag]));
+      m.add(new THREE.LineSegments(eg, scanMat));
     });
-    return { scene: scene, cam: cam, update: function (t) {
-      var base = t; // radians of the first gear
-      gs.forEach(function (g) { g.mesh.rotation.z = g.dir * base * (gs[0].teeth / g.teeth) + g.phase; });
-    } };
-  }
-
-  // --- scene 2: piston and crank (notes)
-  function piston() {
-    var scene = new THREE.Scene(); rig(scene);
-    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(3.6, 1.2, 8.6); cam.lookAt(0, 0.75, 0);
-    var g = new THREE.Group(); scene.add(g);
-    var r = 0.55, Lr = 1.6;
-    var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.28, 40), mat(C.plate, 0.7, 0.4)); wheel.rotation.x = Math.PI / 2; g.add(wheel);
-    var spokes = new THREE.Group(); g.add(spokes);
-    for (var i = 0; i < 4; i++) { var sp = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.34), mat(C.dark, 0.6, 0.5)); sp.rotation.z = i * Math.PI / 4; spokes.add(sp); }
-    var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 16), mat(C.acid, 0.2, 0.4, C.acid)); pin.rotation.x = Math.PI / 2; g.add(pin);
-    var rod = new THREE.Mesh(new THREE.BoxGeometry(0.14, Lr, 0.14), mat(C.steel, 0.85, 0.3)); g.add(rod);
-    var head = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 28), mat(C.steel, 0.9, 0.25)); g.add(head);
-    var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 1.5, 28, 1, true, 0, Math.PI * 1.25), mat(C.plate, 0.6, 0.5)); sleeve.material.side = THREE.DoubleSide; sleeve.position.y = 2.35; sleeve.rotation.y = 1.9; g.add(sleeve);
-    var band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 28, 1, true, 0, Math.PI * 1.25), mat(C.orange, 0.3, 0.6)); band.material.side = THREE.DoubleSide; band.position.y = 3.05; band.rotation.y = 1.9; g.add(band);
-    var base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.2), mat(C.dark, 0.5, 0.7)); base.position.y = -1.15; g.add(base);
-    g.position.y = -0.6;
-    return { scene: scene, cam: cam, update: function (t) {
-      var a = t * 1.6;
-      wheel.rotation.y = -a; spokes.rotation.z = a;
-      var px = Math.sin(a) * r, py = Math.cos(a) * r;
-      pin.position.set(px, py, 0.2);
-      var hy = py + Math.sqrt(Lr * Lr - px * px);
-      head.position.set(0, hy + 0.25, 0.2);
-      rod.position.set(px / 2, (py + hy) / 2, 0.2);
-      rod.rotation.z = Math.atan2(px, hy - py);
-    } };
-  }
-
-  // --- scene 3: gimballed core (contact)
-  function gyro() {
-    var scene = new THREE.Scene(); rig(scene);
-    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0.4, 7.2); cam.lookAt(0, 0, 0);
-    var rings = [], spec = [[1.75, 0.09, C.plate], [1.38, 0.08, C.steel], [1.02, 0.07, C.plate]];
-    var parent = scene;
-    spec.forEach(function (s, i) {
-      var ring = new THREE.Mesh(new THREE.TorusGeometry(s[0], s[1], 14, 80), mat(s[2], 0.8, 0.3));
-      for (var k = 0; k < 2; k++) { var stud = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.3), mat(i === 1 ? C.orange : C.acid, 0.3, 0.5)); stud.position.x = (k ? 1 : -1) * s[0]; ring.add(stud); }
-      parent.add(ring); rings.push(ring); parent = ring;
+    scene.add(u.root);
+    // floor: range rings and a crosshair, the unit stands in a cage
+    var floor = new THREE.Group(), fm = new THREE.LineBasicMaterial({ color: 0x8d889a, transparent: true, opacity: 0.45 });
+    [1.6, 2.4, 3.4].forEach(function (r, i) {
+      var pts = []; for (var a = 0; a <= 64; a++) pts.push(new THREE.Vector3(Math.cos(a / 64 * Math.PI * 2) * r, 0, Math.sin(a / 64 * Math.PI * 2) * r));
+      floor.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), i === 1 ? lineMat.accent : fm));
     });
-    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), mat(0x2a3110, 0.3, 0.35, C.acid)); core.material.emissiveIntensity = 0.55; core.material.flatShading = true; parent.add(core);
-    var cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), new THREE.MeshBasicMaterial({ color: C.acid, wireframe: true, transparent: true, opacity: 0.35 })); parent.add(cage);
-    return { scene: scene, cam: cam, update: function (t) {
-      rings[0].rotation.y = t * 0.5; rings[0].rotation.x = 0.4;
-      rings[1].rotation.x = t * 0.8;
-      rings[2].rotation.y = t * 1.2;
-      core.rotation.y = -t * 0.6; cage.rotation.x = t * 0.4;
-      core.material.emissiveIntensity = 0.45 + Math.sin(t * 2.2) * 0.15;
+    floor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(-4, 0, 0), new THREE.Vector3(4, 0, 0), new THREE.Vector3(0, 0, -4), new THREE.Vector3(0, 0, 4)]), fm));
+    for (var t = 0; t < 24; t++) { var a = t / 24 * Math.PI * 2; floor.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(Math.cos(a) * 3.4, 0, Math.sin(a) * 3.4), new THREE.Vector3(Math.cos(a) * (t % 6 ? 3.6 : 3.9), 0, Math.sin(a) * (t % 6 ? 3.6 : 3.9))]), fm)); }
+    scene.add(floor);
+    var P = u.parts, cam = new THREE.PerspectiveCamera(opts.fov, 1, 0.1, 80);
+    return { scene: scene, cam: cam, parts: P, root: u.root, floor: floor, scan: scanPlanes, glow: glow };
+  }
+
+  // full unit on a turntable
+  function full() {
+    var v = unit({ fov: 28 });
+    v.cam.position.set(0, 4.4, 17.5); v.cam.lookAt(0, 3.75, 0);
+    return { scene: v.scene, cam: v.cam, update: function (t) {
+      v.root.rotation.y = 0.5 + t * 0.35;
+      v.floor.rotation.y = -t * 0.1;
+      // idle: breathing torso, slight head track, arms swing a touch
+      v.parts.torso.rotation.x = Math.sin(t * 1.3) * 0.025;
+      v.parts.head.rotation.y = Math.sin(t * 0.7) * 0.35;
+      v.parts.armL.rotation.x = Math.sin(t * 1.1) * 0.06; v.parts.armR.rotation.x = -Math.sin(t * 1.1) * 0.06;
+      var h = ((t * 0.9) % 1.4) / 1.4 * 9.5 - 0.6; v.scan[0].constant = -h; v.scan[1].constant = h + 0.18;
+      v.glow.core.opacity = 0.4 + Math.sin(t * 2.4) * 0.2;
+    } };
+  }
+  // head close-up: the helm scans the room
+  function head() {
+    var v = unit({ fov: 26 });
+    var hp = new THREE.Vector3(); v.root.updateMatrixWorld(true); v.parts.head.getWorldPosition(hp);
+    v.cam.position.set(hp.x + 3.6, hp.y + 0.9, hp.z + 5.6); v.cam.lookAt(hp.x, hp.y - 0.55, hp.z);
+    v.floor.visible = false;
+    return { scene: v.scene, cam: v.cam, update: function (t) {
+      v.parts.head.rotation.y = Math.sin(t * 0.6) * 0.6;
+      v.parts.head.rotation.x = -0.18 + Math.sin(t * 0.9) * 0.08;
+      v.parts.neck.rotation.z = Math.sin(t * 0.45) * 0.05;
+      var h = hp.y - 2.2 + ((t * 0.45) % 1) * 3.4; v.scan[0].constant = -h; v.scan[1].constant = h + 0.1;
+      v.glow.visor.color.setHex(Math.sin(t * 3) > 0.92 ? 0xffffff : COL.visor);
     } };
   }
 
-  var makers = { gears: gears, piston: piston, gyro: gyro };
+  var makers = { unit: full, head: head };
   var views = slots.map(function (el) {
-    var v = makers[el.dataset.mech](); v.el = el; v.canvas = el.querySelector('canvas'); v.ctx = v.canvas.getContext('2d'); v.visible = false; return v;
+    var v = (makers[el.dataset.mech] || full)(); v.el = el; v.canvas = el.querySelector('canvas'); v.ctx = v.canvas.getContext('2d'); v.visible = false; return v;
   });
 
   var scrollBoost = 0, lastY = window.scrollY, t = 0, last = performance.now(), running = false, frame = 0;
   window.addEventListener('scroll', function () {
     var dy = window.scrollY - lastY; lastY = window.scrollY;
-    scrollBoost += dy * 0.004;   // scrolling winds the machines
+    scrollBoost += dy * 0.004;   // scrolling turns the unit
     kick();
   }, { passive: true });
 
