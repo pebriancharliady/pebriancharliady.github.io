@@ -153,7 +153,23 @@ a { color: inherit; }
 }
 .band { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
 .wrap { max-width: 1180px; margin: 0 auto; }
-.hazard { height: 14px; background: repeating-linear-gradient(-55deg, var(--orange) 0 14px, #17131f 14px 28px); }
+.hazard { height: 14px; overflow: hidden; position: relative; }
+.hazard::before { content: ""; position: absolute; inset: 0 -40px 0 -40px; background: repeating-linear-gradient(-55deg, var(--orange) 0 14px, #17131f 14px 28px); transform: translateX(var(--belt, 0px)); }
+/* 3D machinery slots: drawn by one shared WebGL renderer, copied into each slot's 2D canvas */
+.mech { position: relative; margin-top: 36px; aspect-ratio: 1 / 1; max-width: 340px; }
+.mech canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mech .cap { position: absolute; left: 0; bottom: -6px; font: 700 11px / 1.4 var(--label); letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-faint); }
+.mech .cap b { color: var(--acid); font-weight: 700; }
+.close-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: clamp(24px, 5vw, 72px); align-items: center; }
+.close-grid .mech { margin-top: 0; max-width: 420px; width: 100%; }
+/* scroll mechanics: rows slot in like drawers, headings get stencil-sprayed; only armed when JS runs and motion is allowed */
+.arm .st { clip-path: inset(0 100% 0 0); }
+.arm .st.in { animation: spray 0.7s steps(7, end) forwards; }
+@keyframes spray { to { clip-path: inset(0 0 0 0); } }
+.arm .drawer { transform: translateX(-28px); opacity: 0.35; }
+.arm .drawer.in { animation: drawer 0.55s cubic-bezier(0.7, 0, 0.2, 1) forwards; animation-delay: var(--d, 0s); }
+@keyframes drawer { 70% { transform: translateX(3px); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.giant-l, .giant-r { will-change: transform; }
 .section { padding-block: clamp(72px, 9vw, 128px) clamp(56px, 7vw, 96px); display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 1fr); gap: clamp(28px, 5vw, 72px); align-items: start; }
 .section h2.st { margin: 0; filter: url(#worn); font: 700 clamp(60px, 6.6vw, 92px) / 0.86 var(--stencil); color: var(--acid); letter-spacing: 0.01em; text-transform: uppercase; text-wrap: balance; }
 .section .aside { margin: 18px 0 0; color: var(--text-dim); font-size: 16px; max-width: 30ch; }
@@ -182,6 +198,7 @@ a { color: inherit; }
 .notes p { margin: 0; color: var(--text-dim); font-size: 16px; max-width: 64ch; }
 
 .close { padding-block: clamp(80px, 10vw, 140px) 40px; }
+@media (max-width: 899px) { .mech { display: none; } .close-grid { grid-template-columns: minmax(0, 1fr); } }
 .close h2 { margin: 0; max-width: 16ch; font: 700 clamp(40px, 5.6vw, 76px) / 1.02 var(--body); color: var(--text); text-wrap: balance; }
 .close h2 em { font-style: normal; color: var(--acid); }
 .close .lede { margin: 20px 0 0; max-width: 56ch; color: var(--text-dim); font-size: 18px; }
@@ -330,30 +347,31 @@ a { color: inherit; }
       <div>
         <h2 class="st" id="svc-h">Services</h2>
         <p class="aside">Four kinds of work I take on, and the projects above where each one shipped.</p>
+        <div class="mech" data-mech="gears" aria-hidden="true"><canvas></canvas><span class="cap">Drive train · <b>4 subsystems</b></span></div>
       </div>
       <div class="panel" style="overflow-x:auto">
         <table class="spec">
           <thead><tr><th scope="col">Service</th><th scope="col">What it covers</th><th scope="col">Shipped in</th></tr></thead>
           <tbody>
-            <tr>
+            <tr class="drawer">
               <th scope="row">Web development<small>ウェブ開発</small></th>
               <td>Websites and web apps end to end: marketing sites, dashboards, and everything between. Component systems, performance, SEO, and getting it deployed and serving.
                 <div class="stack">React · TypeScript · Next.js · Node.js · Java / JSP · REST &amp; GraphQL · VPS / SSL / DNS</div></td>
               <td class="seen"><a href="/marcon-elmwood/">Marcon Elmwood</a><a href="/technodrome/">Technodrome</a><a href="/skema/">SKEMA</a></td>
             </tr>
-            <tr>
+            <tr class="drawer">
               <th scope="row">Odoo development<small>Odoo開発</small></th>
               <td>Odoo ERP shaped to the business: custom modules, workflows, reports, and integrations with the systems you already run, from sales to inventory.
                 <div class="stack">Odoo · Python · XML / QWeb · OWL · PostgreSQL · XML-RPC / REST</div></td>
               <td class="seen"><a href="/ifast/">iFast Express</a></td>
             </tr>
-            <tr>
+            <tr class="drawer">
               <th scope="row">Mobile apps<small>モバイル開発</small></th>
               <td>Native Android and cross-platform builds, from the UI down to device integrations like mPOS payments.
                 <div class="stack">Android · Java · Kotlin · React Native · Firebase · mPOS · REST APIs</div></td>
               <td class="seen"><a href="/reapit/">Reapit Sales</a><a href="/tartun/">Tartun</a></td>
             </tr>
-            <tr>
+            <tr class="drawer">
               <th scope="row">Custom software<small>カスタム開発</small></th>
               <td>Bespoke systems built end to end: integrations between services that were never meant to talk, payment hardware, admin backends, the workflows behind the business.
                 <div class="stack">Java · Node.js · PostgreSQL · Payment integrations · Admin dashboards</div></td>
@@ -370,11 +388,12 @@ a { color: inherit; }
       <div>
         <h2 class="st" id="notes-h">Notes</h2>
         <p class="aside">Things I write down after learning them the hard way.</p>
+        <div class="mech" data-mech="piston" aria-hidden="true"><canvas></canvas><span class="cap">Piston · <b>3 notes</b></span></div>
       </div>
       <ul class="panel notes">
-        <li><a href="/fighting-games-grit/"><time datetime="2026-07-08">08 Jul 2026</time><div><h3>Fighting games teach you about grit: what Street Fighter 6 keeps beating into me</h3><p>Nobody watches you lose forty times at the gym. In Street Fighter 6, losing is public, immediate, and entirely your fault.</p></div><span class="min">7 min</span></a></li>
-        <li><a href="/advanced-frontend-tips/"><time datetime="2026-06-21">21 Jun 2026</time><div><h3>Advanced frontend tips I wish someone had shown me earlier</h3><p>Cancelling stale requests, killing layout thrash, content-visibility, :has(), custom properties as a JS-to-CSS bridge, with code.</p></div><span class="min">12 min</span></a></li>
-        <li><a href="/odoo-overview-guide/"><time datetime="2026-05-30">30 May 2026</time><div><h3>Odoo, explained: a field guide to the ERP that runs the whole company</h3><p>Community versus Enterprise, how the ORM, XML views and OWL fit together, and what a custom module looks like.</p></div><span class="min">11 min</span></a></li>
+        <li class="drawer"><a href="/fighting-games-grit/"><time datetime="2026-07-08">08 Jul 2026</time><div><h3>Fighting games teach you about grit: what Street Fighter 6 keeps beating into me</h3><p>Nobody watches you lose forty times at the gym. In Street Fighter 6, losing is public, immediate, and entirely your fault.</p></div><span class="min">7 min</span></a></li>
+        <li class="drawer"><a href="/advanced-frontend-tips/"><time datetime="2026-06-21">21 Jun 2026</time><div><h3>Advanced frontend tips I wish someone had shown me earlier</h3><p>Cancelling stale requests, killing layout thrash, content-visibility, :has(), custom properties as a JS-to-CSS bridge, with code.</p></div><span class="min">12 min</span></a></li>
+        <li class="drawer"><a href="/odoo-overview-guide/"><time datetime="2026-05-30">30 May 2026</time><div><h3>Odoo, explained: a field guide to the ERP that runs the whole company</h3><p>Community versus Enterprise, how the ORM, XML views and OWL fit together, and what a custom module looks like.</p></div><span class="min">11 min</span></a></li>
       </ul>
     </div>
   </section>
@@ -383,6 +402,7 @@ a { color: inherit; }
 
   <section class="band" id="contact" aria-labelledby="contact-h">
     <div class="wrap close">
+      <div class="close-grid"><div>
       <h2 id="contact-h">Hiring, or have something to build? <em>Pull a tab.</em></h2>
       <p class="lede">I'm based in Bandung (UTC+7) and open to full-time roles and freelance projects. LinkedIn is the fastest way to reach me, and the resume has the full history.</p>
       <div class="pulls">
@@ -394,11 +414,13 @@ a { color: inherit; }
         <span>Email <span class="mail" id="mail">pebriancharliady@gmail.com</span></span>
         <button class="copy" type="button" id="copy">Copy email</button>
       </div>
+      </div><div class="mech" data-mech="gyro" aria-hidden="true"><canvas></canvas><span class="cap">Core · <b>open to work</b></span></div></div>
       <div class="foot"><span>Pebrian Charliady · ペブリアン・チャリアディ</span><span>Bandung, Indonesia · 6.91°S 107.61°E</span><span>© 2026</span></div>
     </div>
   </section>
 </main>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 // unregister the old Gatsby offline service worker so returning visitors get this page
 if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().then(function (r) { r.forEach(function (x) { x.unregister(); }); });
@@ -560,6 +582,218 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().the
       var e = emitters(); burst(e.latch, 12, 0.5);
     });
   });
+})();
+
+/* Scroll mechanics: blast-door stencils, hazard belts, drawer rows, sprayed headings. */
+(function () {
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+  var stage = document.querySelector('.stage');
+  var L = document.querySelector('.giant-l'), R = document.querySelector('.giant-r');
+  var belts = document.querySelectorAll('.hazard');
+  if (!reduce) {
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var y = window.scrollY, h = stage.offsetHeight || 1;
+        var p = Math.min(Math.max(y / h, 0), 1);
+        if (L && R && window.innerWidth >= 900) {
+          var d = p * stage.offsetWidth * 0.12;
+          L.style.transform = 'translateX(' + (-d) + 'px)';
+          R.style.transform = 'translateX(' + d + 'px)';
+        }
+        var off = -((y * 0.35) % 34.18);
+        belts.forEach(function (b, i) { b.style.setProperty('--belt', (i % 2 ? -off - 34.18 : off) + 'px'); });
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+  }
+  if (reduce || !('IntersectionObserver' in window)) return;
+  // arm only what is still below the fold, so nothing visible on load ever hides
+  var targets = [].slice.call(document.querySelectorAll('.section .st, .drawer'))
+    .filter(function (el) { return el.getBoundingClientRect().top > window.innerHeight; });
+  root.classList.add('arm');
+  var io = new IntersectionObserver(function (en) {
+    en.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      var el = e.target, sib = el.parentNode ? [].indexOf.call(el.parentNode.children, el) : 0;
+      if (el.classList.contains('drawer')) el.style.setProperty('--d', Math.min(sib, 5) * 0.07 + 's');
+      el.classList.add('in'); io.unobserve(el);
+    });
+  }, { rootMargin: '0px 0px -12% 0px' });
+  document.querySelectorAll('.section .st, .drawer').forEach(function (el) {
+    if (targets.indexOf(el) === -1) el.classList.add('in-static'); else io.observe(el);
+  });
+  // anything not armed stays fully visible
+  document.querySelectorAll('.in-static').forEach(function (el) { el.style.clipPath = 'none'; el.style.transform = 'none'; el.style.opacity = '1'; });
+})();
+
+/* 3D machinery: one WebGL renderer, three small scenes, copied into slot canvases. Renders only visible slots, ~20fps idle, full rate while scrolling. */
+(function () {
+  if (!window.THREE || window.innerWidth < 900) return;
+  var slots = [].slice.call(document.querySelectorAll('.mech'));
+  if (!slots.length) return;
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var renderer;
+  try { renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true }); } catch (e) { return; }
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
+
+  var C = { plate: 0x3a2d5c, steel: 0x24212e, dark: 0x15141b, acid: 0xb4c93e, orange: 0xe0913a };
+  function mat(color, metal, rough, emissive) {
+    var m = new THREE.MeshStandardMaterial({ color: color, metalness: metal, roughness: rough, emissive: emissive || 0x000000, emissiveIntensity: emissive ? 0.9 : 0 });
+    m.color.convertSRGBToLinear(); m.emissive.convertSRGBToLinear(); return m;
+  }
+  function rig(scene) {
+    scene.add(new THREE.HemisphereLight(0xcfc6ff, 0x120d1c, 0.9));
+    var key = new THREE.DirectionalLight(0xffffff, 2.2); key.position.set(4, 6, 5); scene.add(key);
+    var rim = new THREE.PointLight(0xb4c93e, 1.4, 20); rim.position.set(-4, -2, 3); scene.add(rim);
+    var warm = new THREE.PointLight(0xe0913a, 0.8, 18); warm.position.set(3, -4, -2); scene.add(warm);
+  }
+  function gearGeo(teeth, rPitch, depth) {
+    var shape = new THREE.Shape(), rOut = rPitch + 0.09, rIn = rPitch - 0.11, step = Math.PI * 2 / teeth;
+    for (var i = 0; i < teeth; i++) {
+      var a = i * step;
+      var pts = [[rIn, a], [rOut, a + step * 0.22], [rOut, a + step * 0.48], [rIn, a + step * 0.7]];
+      pts.forEach(function (q, j) { var x = Math.cos(q[1]) * q[0], y = Math.sin(q[1]) * q[0]; (i === 0 && j === 0) ? shape.moveTo(x, y) : shape.lineTo(x, y); });
+    }
+    shape.closePath();
+    var hole = new THREE.Path(); hole.absarc(0, 0, rPitch * 0.28, 0, Math.PI * 2, true); shape.holes.push(hole);
+    for (var k = 0; k < 5; k++) {
+      var h = new THREE.Path(), ang = k * Math.PI * 2 / 5, rr = rPitch * 0.58;
+      h.absarc(Math.cos(ang) * rr, Math.sin(ang) * rr, rPitch * 0.14, 0, Math.PI * 2, true); shape.holes.push(h);
+    }
+    var g = new THREE.ExtrudeGeometry(shape, { depth: depth, bevelEnabled: true, bevelThickness: 0.03, bevelSize: 0.025, bevelSegments: 1, curveSegments: 18 });
+    g.center(); return g;
+  }
+
+  // --- scene 1: gear train (services)
+  function gears() {
+    var scene = new THREE.Scene(); rig(scene);
+    var cam = new THREE.PerspectiveCamera(32, 1, 0.1, 50); cam.position.set(0.6, -0.4, 9.6); cam.lookAt(0.25, 0.1, 0);
+    var group = new THREE.Group(); group.rotation.set(-0.35, 0.45, 0.1); scene.add(group);
+    var m = 0.1; // module: pitch radius = teeth * m / 2
+    var spec = [[24, C.plate, 0x000000], [14, C.steel, 0x000000], [10, C.plate, 0x000000], [18, C.steel, 0x000000]];
+    var gs = [], x = -1.05, y = 0.35, prev = null, angle = -0.55;
+    spec.forEach(function (sp, i) {
+      var r = sp[0] * m / 2, g = new THREE.Mesh(gearGeo(sp[0], r, 0.32), mat(sp[1], 0.6, 0.55));
+      if (prev) { var d = prev.r + r; x = prev.x + Math.cos(angle) * d; y = prev.y + Math.sin(angle) * d; angle += 1.1; }
+      g.position.set(x, y, (i % 2) * 0.05);
+      var hub = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.22, r * 0.22, 0.5, 20), mat(C.dark, 0.6, 0.5));
+      hub.rotation.x = Math.PI / 2; g.add(hub);
+      var cap = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.12, r * 0.12, 0.54, 16), mat(C.acid, 0.2, 0.4, i === 0 ? C.acid : 0));
+      cap.rotation.x = Math.PI / 2; g.add(cap);
+      group.add(g);
+      var item = { mesh: g, r: r, x: x, y: y, teeth: sp[0], dir: i % 2 ? -1 : 1, phase: i % 2 ? Math.PI / sp[0] : 0 };
+      gs.push(item); prev = item;
+    });
+    return { scene: scene, cam: cam, update: function (t) {
+      var base = t; // radians of the first gear
+      gs.forEach(function (g) { g.mesh.rotation.z = g.dir * base * (gs[0].teeth / g.teeth) + g.phase; });
+    } };
+  }
+
+  // --- scene 2: piston and crank (notes)
+  function piston() {
+    var scene = new THREE.Scene(); rig(scene);
+    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(3.6, 1.2, 8.6); cam.lookAt(0, 0.75, 0);
+    var g = new THREE.Group(); scene.add(g);
+    var r = 0.55, Lr = 1.6;
+    var wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 0.95, 0.28, 40), mat(C.plate, 0.7, 0.4)); wheel.rotation.x = Math.PI / 2; g.add(wheel);
+    var spokes = new THREE.Group(); g.add(spokes);
+    for (var i = 0; i < 4; i++) { var sp = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.12, 0.34), mat(C.dark, 0.6, 0.5)); sp.rotation.z = i * Math.PI / 4; spokes.add(sp); }
+    var pin = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 16), mat(C.acid, 0.2, 0.4, C.acid)); pin.rotation.x = Math.PI / 2; g.add(pin);
+    var rod = new THREE.Mesh(new THREE.BoxGeometry(0.14, Lr, 0.14), mat(C.steel, 0.85, 0.3)); g.add(rod);
+    var head = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.5, 28), mat(C.steel, 0.9, 0.25)); g.add(head);
+    var sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 1.5, 28, 1, true, 0, Math.PI * 1.25), mat(C.plate, 0.6, 0.5)); sleeve.material.side = THREE.DoubleSide; sleeve.position.y = 2.35; sleeve.rotation.y = 1.9; g.add(sleeve);
+    var band = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.12, 28, 1, true, 0, Math.PI * 1.25), mat(C.orange, 0.3, 0.6)); band.material.side = THREE.DoubleSide; band.position.y = 3.05; band.rotation.y = 1.9; g.add(band);
+    var base = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.18, 1.2), mat(C.dark, 0.5, 0.7)); base.position.y = -1.15; g.add(base);
+    g.position.y = -0.6;
+    return { scene: scene, cam: cam, update: function (t) {
+      var a = t * 1.6;
+      wheel.rotation.y = -a; spokes.rotation.z = a;
+      var px = Math.sin(a) * r, py = Math.cos(a) * r;
+      pin.position.set(px, py, 0.2);
+      var hy = py + Math.sqrt(Lr * Lr - px * px);
+      head.position.set(0, hy + 0.25, 0.2);
+      rod.position.set(px / 2, (py + hy) / 2, 0.2);
+      rod.rotation.z = Math.atan2(px, hy - py);
+    } };
+  }
+
+  // --- scene 3: gimballed core (contact)
+  function gyro() {
+    var scene = new THREE.Scene(); rig(scene);
+    var cam = new THREE.PerspectiveCamera(30, 1, 0.1, 50); cam.position.set(0, 0.4, 7.2); cam.lookAt(0, 0, 0);
+    var rings = [], spec = [[1.75, 0.09, C.plate], [1.38, 0.08, C.steel], [1.02, 0.07, C.plate]];
+    var parent = scene;
+    spec.forEach(function (s, i) {
+      var ring = new THREE.Mesh(new THREE.TorusGeometry(s[0], s[1], 14, 80), mat(s[2], 0.8, 0.3));
+      for (var k = 0; k < 2; k++) { var stud = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.3), mat(i === 1 ? C.orange : C.acid, 0.3, 0.5)); stud.position.x = (k ? 1 : -1) * s[0]; ring.add(stud); }
+      parent.add(ring); rings.push(ring); parent = ring;
+    });
+    var core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.58, 1), mat(0x2a3110, 0.3, 0.35, C.acid)); core.material.emissiveIntensity = 0.55; core.material.flatShading = true; parent.add(core);
+    var cage = new THREE.Mesh(new THREE.IcosahedronGeometry(0.7, 1), new THREE.MeshBasicMaterial({ color: C.acid, wireframe: true, transparent: true, opacity: 0.35 })); parent.add(cage);
+    return { scene: scene, cam: cam, update: function (t) {
+      rings[0].rotation.y = t * 0.5; rings[0].rotation.x = 0.4;
+      rings[1].rotation.x = t * 0.8;
+      rings[2].rotation.y = t * 1.2;
+      core.rotation.y = -t * 0.6; cage.rotation.x = t * 0.4;
+      core.material.emissiveIntensity = 0.45 + Math.sin(t * 2.2) * 0.15;
+    } };
+  }
+
+  var makers = { gears: gears, piston: piston, gyro: gyro };
+  var views = slots.map(function (el) {
+    var v = makers[el.dataset.mech](); v.el = el; v.canvas = el.querySelector('canvas'); v.ctx = v.canvas.getContext('2d'); v.visible = false; return v;
+  });
+
+  var scrollBoost = 0, lastY = window.scrollY, t = 0, last = performance.now(), running = false, frame = 0;
+  window.addEventListener('scroll', function () {
+    var dy = window.scrollY - lastY; lastY = window.scrollY;
+    scrollBoost += dy * 0.004;   // scrolling winds the machines
+    kick();
+  }, { passive: true });
+
+  function draw(v) {
+    var w = v.el.clientWidth, h = v.el.clientHeight; if (!w || !h) return;
+    var cw = Math.round(w * DPR), ch = Math.round(h * DPR);
+    if (v.canvas.width !== cw || v.canvas.height !== ch) { v.canvas.width = cw; v.canvas.height = ch; }
+    renderer.setSize(cw, ch, false);
+    v.cam.aspect = w / h; v.cam.updateProjectionMatrix();
+    v.update(t);
+    renderer.render(v.scene, v.cam);
+    v.ctx.clearRect(0, 0, cw, ch);
+    v.ctx.drawImage(renderer.domElement, 0, 0);
+  }
+  function loop(now) {
+    var dt = Math.min((now - last) / 1000, 0.05); last = now;
+    var any = views.some(function (v) { return v.visible; });
+    if (!any || document.hidden) { running = false; return; }
+    var moving = Math.abs(scrollBoost) > 0.002;
+    t += dt * 0.6 + scrollBoost * (reduce ? 0 : 1);
+    scrollBoost *= 0.82;
+    frame++;
+    if (moving || frame % 3 === 0) views.forEach(function (v) { if (v.visible) draw(v); }); // ~20fps idle
+    requestAnimationFrame(loop);
+  }
+  function kick() { if (!running && !reduce) { running = true; last = performance.now(); requestAnimationFrame(loop); } }
+
+  var io = new IntersectionObserver(function (en) {
+    en.forEach(function (e) {
+      var v = views.filter(function (x) { return x.el === e.target; })[0];
+      v.visible = e.isIntersecting;
+      if (v.visible && reduce) draw(v); // one still frame, no motion
+    });
+    kick();
+  }, { rootMargin: '100px' });
+  views.forEach(function (v) { io.observe(v.el); });
+  document.addEventListener('visibilitychange', kick);
+  window.addEventListener('resize', function () { views.forEach(function (v) { if (v.visible) draw(v); }); });
 })();
 </script>
 
