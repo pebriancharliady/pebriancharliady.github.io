@@ -413,7 +413,7 @@ a { color: inherit; }
       <h2 class="st" id="svc-h">Services</h2>
       <p class="aside">Four subsystems, one unit. Each is a kind of work I take on, with the projects above where it shipped.</p>
     </div>
-    <div class="wrap schem" data-anchors='{"head": [50.01, 15.67], "core": [50.01, 34.75], "arm": [16.68, 67.74], "leg": [58.74, 73.57]}'>
+    <div class="wrap schem" data-anchors='{"head": [49.99, 8.94], "core": [49.99, 29.36], "arm": [18.37, 66.25], "leg": [58.42, 70.1]}'>
       <figure class="schem-bp" aria-hidden="true"><img src="assets/bp-front.svg" alt="" width="435" height="819"><span class="scanline"></span><figcaption>PEB-01 · front elevation · 1:100</figcaption></figure>
       <svg class="leaders" aria-hidden="true"></svg>
       <article class="callout panel drawer" data-anchor="head" style="grid-area:tl">
@@ -744,7 +744,7 @@ if ("serviceWorker" in navigator) navigator.serviceWorker.getRegistrations().the
   var DPR = Math.min(window.devicePixelRatio || 1, 1.5);
 
 /* PEB-01 unit: an original humanoid mecha built from tapered slabs. Shared by the live 3D views and the blueprint generator.
-   Units are metres, feet at y = 0, facing +z. */
+   Lean, hunched, long-limbed: layered rib plates, swept twin fins, split visor, shoulder pylons. Units are metres, feet near y = 0, facing +z. */
 function buildMecha(THREE) {
   var root = new THREE.Group(), parts = {}, meshes = [];
 
@@ -765,57 +765,66 @@ function buildMecha(THREE) {
   }
   function joint(name, parent, x, y, z) { var j = new THREE.Group(); j.name = name; j.position.set(x, y, z); parent.add(j); parts[name] = j; return j; }
 
-  // pelvis and spine
-  var hips = joint('hips', root, 0, 3.55, 0);
-  add(hips, slab(0.78, 0.56, 1.02, 0.62, 0.5), 0, 0, 0);
-  add(hips, slab(0.3, 0.26, 0.4, 0.3, 0.42, 0.05), 0, -0.3, 0.2); // codpiece
-  var torso = joint('torso', hips, 0, 0.55, 0);
-  add(torso, new THREE.CylinderGeometry(0.28, 0.34, 0.55, 8, 1), 0, 0.27, 0);
-  add(torso, new THREE.TorusGeometry(0.33, 0.04, 4, 8), 0, 0.2, 0, Math.PI / 2);
-  add(torso, slab(0.74, 0.6, 1.42, 0.82, 1.3, 0.14), 0, 0.5, 0);                // chest
-  add(torso, slab(0.5, 0.1, 0.96, 0.1, 0.9, 0.02), 0, 0.74, 0.44, -0.08);        // breastplate
-  add(torso, new THREE.IcosahedronGeometry(0.15, 0), 0, 1.0, 0.56, 0, 0, 0, 'core');
-  add(torso, slab(0.5, 0.46, 0.66, 0.56, 0.3), 0, 1.8, -0.02);                    // collar
-  add(torso, new THREE.CylinderGeometry(0.13, 0.13, 0.9, 8), 0, 1.25, -0.62, Math.PI / 2 - 0.25, 0, 0, 'accent'); // dorsal coupling
-  add(torso, new THREE.CylinderGeometry(0.2, 0.2, 0.22, 8), 0, 1.4, -0.98, Math.PI / 2 - 0.25, 0, 0, 'accent');
+  // pelvis
+  var hips = joint('hips', root, 0, 3.92, 0);
+  add(hips, slab(0.7, 0.5, 0.92, 0.58, 0.46), 0, 0, 0);
+  add(hips, slab(0.22, 0.24, 0.36, 0.28, 0.46, 0.06), 0, -0.34, 0.2);              // codpiece
+  [-1, 1].forEach(function (s) { add(hips, slab(0.08, 0.5, 0.06, 0.36, 0.62, 0.04), s * 0.5, -0.36, 0.02, 0, 0, s * 0.18, 'accent'); }); // hip skirts
 
-  // shoulder pylons: tall angled blocks
+  // spine: segmented abdomen, pitched forward into a hunch
+  var torso = joint('torso', hips, 0, 0.46, 0); torso.rotation.x = 0.16;
+  for (var r = 0; r < 3; r++) add(torso, slab(0.5 - r * 0.02, 0.4, 0.56 + r * 0.04, 0.44, 0.16), 0, r * 0.19, 0.02 + r * 0.01);
+  add(torso, new THREE.CylinderGeometry(0.16, 0.2, 0.6, 6), 0, 0.3, -0.12);       // spine column
+  add(torso, slab(0.62, 0.56, 1.3, 0.78, 1.25, 0.16), 0, 0.6, 0);                  // chest
+  for (var k = 0; k < 3; k++) add(torso, slab(0.5 + k * 0.14, 0.08, 0.62 + k * 0.14, 0.08, 0.2, 0.02), 0, 0.72 + k * 0.24, 0.38 + k * 0.04, -0.1, 0, 0, k === 2 ? 'accent' : 'hull'); // layered rib plates
+  add(torso, new THREE.OctahedronGeometry(0.14, 0), 0, 1.12, 0.6, 0, 0, 0, 'core');
+  add(torso, slab(0.46, 0.44, 0.6, 0.52, 0.28), 0, 1.84, -0.04);                   // collar
+  add(torso, new THREE.CylinderGeometry(0.12, 0.12, 0.95, 6), 0, 1.3, -0.58, Math.PI / 2 - 0.3, 0, 0, 'accent'); // dorsal coupling
+  add(torso, new THREE.CylinderGeometry(0.19, 0.19, 0.2, 6), 0, 1.46, -0.98, Math.PI / 2 - 0.3, 0, 0, 'accent');
+
+  // shoulder pylons and long arms that hang forward of the hips
   [-1, 1].forEach(function (s) {
-    var sh = joint(s < 0 ? 'shoulderR' : 'shoulderL', torso, s * 0.84, 1.62, 0);
-    add(sh, slab(0.5, 0.62, 0.16, 0.34, 1.0, -0.12), s * 0.08, -0.12, -0.04, 0, 0, s * 0.1, 'accent');
-    add(sh, slab(0.14, 0.66, 0.1, 0.4, 0.7), s * 0.3, -0.2, -0.04, 0, 0, -s * 0.18, 'accent');
-    // arm
-    var up = joint(s < 0 ? 'armR' : 'armL', sh, s * 0.12, -0.3, 0.02); up.rotation.z = s * 0.06;
-    add(up, new THREE.CylinderGeometry(0.17, 0.14, 1.45, 8), 0, -0.75, 0);
-    var el = joint(s < 0 ? 'elbowR' : 'elbowL', up, 0, -1.5, 0); el.rotation.x = -0.12;
-    add(el, new THREE.SphereGeometry(0.15, 8, 4), 0, 0, 0);
-    add(el, slab(0.2, 0.24, 0.3, 0.34, 1.3), 0, -1.38, 0);
-    add(el, slab(0.05, 0.42, 0.05, 0.22, 0.9), s * 0.17, -1.2, -0.02, 0, 0, 0, 'accent'); // forearm fin
-    add(el, slab(0.2, 0.26, 0.22, 0.24, 0.4), 0, -1.8, 0.02);                       // hand
-    for (var f = 0; f < 3; f++) add(el, slab(0.05, 0.06, 0.04, 0.05, 0.34), -0.06 + f * 0.06, -2.1, 0.09, 0.12);
+    var sh = joint(s < 0 ? 'shoulderR' : 'shoulderL', torso, s * 0.78, 1.66, 0);
+    add(sh, slab(0.46, 0.6, 0.12, 0.3, 1.12, -0.2), s * 0.06, -0.14, -0.06, -0.12, 0, s * 0.12, 'accent');
+    add(sh, slab(0.12, 0.64, 0.06, 0.34, 0.86), s * 0.28, -0.26, -0.06, -0.12, 0, -s * 0.2, 'accent');
+    var up = joint(s < 0 ? 'armR' : 'armL', sh, s * 0.1, -0.3, 0.04); up.rotation.set(-0.2, 0, s * 0.05);
+    add(up, new THREE.CylinderGeometry(0.15, 0.12, 1.6, 6), 0, -0.82, 0);
+    add(up, slab(0.24, 0.3, 0.2, 0.26, 0.5), 0, -0.6, 0.02, 0, 0, 0, 'hull');                  // bicep guard
+    var el = joint(s < 0 ? 'elbowR' : 'elbowL', up, 0, -1.66, 0); el.rotation.x = -0.32;
+    add(el, new THREE.SphereGeometry(0.13, 6, 4), 0, 0, 0);
+    add(el, slab(0.16, 0.2, 0.26, 0.3, 1.45), 0, -1.5, 0);
+    add(el, slab(0.04, 0.4, 0.04, 0.14, 1.0), s * 0.14, -1.32, -0.04, 0, 0, 0, 'accent');     // forearm blade
+    var hand = joint(s < 0 ? 'handR' : 'handL', el, 0, -1.58, 0.02);
+    add(hand, slab(0.18, 0.24, 0.17, 0.22, 0.34), 0, -0.3, 0);
+    for (var f = 0; f < 4; f++) add(hand, slab(0.035, 0.05, 0.02, 0.03, 0.46), -0.075 + f * 0.05, -0.72, 0.06, 0.18 + f * 0.03); // long digits
+    add(hand, slab(0.04, 0.05, 0.02, 0.03, 0.3), s * -0.12, -0.5, 0.1, 0.5, 0, s * 0.5);       // thumb
   });
 
-  // head: long helm, visor slit, jaw, two swept fins
-  var neck = joint('neck', torso, 0, 2.08, 0.1); neck.rotation.x = 0.22;
-  add(neck, new THREE.CylinderGeometry(0.13, 0.17, 0.3, 8), 0, 0.12, 0);
-  var head = joint('head', neck, 0, 0.3, 0.02); head.rotation.x = -0.18; head.scale.setScalar(1.35);
-  add(head, slab(0.36, 0.58, 0.3, 0.44, 0.42, 0.08), 0, 0, 0);                         // cranium
-  [-1, 1].forEach(function (s) { add(head, slab(0.04, 0.42, 0.04, 0.3, 0.34, 0.04), s * 0.2, -0.04, 0.06, 0, 0, s * 0.12, 'accent'); }); // cheek plates
-  add(head, slab(0.18, 0.24, 0.3, 0.3, 0.26, 0.08), 0, -0.1, 0.33, -0.25);           // snout / jaw
-  add(head, new THREE.BoxGeometry(0.36, 0.028, 0.06), 0, 0.19, 0.27, 0, 0, 0, 'visor');
-  add(head, slab(0.06, 0.34, 0.02, 0.06, 0.62, -0.36), 0, 0.38, 0.08, -0.35, 0, 0, 'accent'); // crest fin
-  [-1, 1].forEach(function (s) { add(head, slab(0.04, 0.2, 0.01, 0.04, 0.4, -0.3), s * 0.2, 0.28, -0.06, -0.6, 0, -s * 0.45, 'accent'); });
-  add(head, slab(0.44, 0.08, 0.36, 0.06, 0.16), 0, -0.2, 0.18);                       // chin guard
-
-  // legs: long thighs, knee guards, swept shins, wedge feet
+  // head: narrow helm thrust forward, split visor, swept twin fins (no central horn)
+  var neck = joint('neck', torso, 0, 2.08, 0.16); neck.rotation.x = 0.3;
+  add(neck, new THREE.CylinderGeometry(0.11, 0.15, 0.34, 6), 0, 0.14, 0);
+  var head = joint('head', neck, 0, 0.32, 0.04); head.rotation.x = -0.42; head.scale.setScalar(1.3);
+  add(head, slab(0.3, 0.6, 0.22, 0.42, 0.4, 0.12), 0, 0, 0);                           // cranium
   [-1, 1].forEach(function (s) {
-    var th = joint(s < 0 ? 'thighR' : 'thighL', hips, s * 0.3, 0.05, 0);
-    add(th, slab(0.3, 0.36, 0.42, 0.48, 1.55), 0, -1.6, 0);
-    var kn = joint(s < 0 ? 'kneeR' : 'kneeL', th, 0, -1.62, 0.04);
-    add(kn, slab(0.28, 0.16, 0.36, 0.2, 0.46, 0.1), 0, -0.14, 0.22, 0, 0, 0, 'accent');
-    add(kn, slab(0.26, 0.32, 0.38, 0.44, 1.6, 0.06), 0, -1.68, -0.02);
-    add(kn, slab(0.05, 0.26, 0.05, 0.5, 1.1, -0.16), 0, -1.4, -0.3, 0, 0, 0, 'accent'); // calf fin
-    add(kn, slab(0.36, 0.86, 0.3, 0.46, 0.26, 0.12), 0, -1.94, 0.16);                       // foot
+    add(head, slab(0.03, 0.46, 0.03, 0.28, 0.32, 0.06), s * 0.17, -0.06, 0.08, 0, 0, s * 0.16, 'accent'); // cheek plates
+    add(head, new THREE.BoxGeometry(0.11, 0.026, 0.05), s * 0.075, 0.2, 0.31, 0, s * 0.18, s * 0.12, 'visor'); // split visor
+    add(head, slab(0.03, 0.26, 0.006, 0.05, 0.72, -0.5), s * 0.13, 0.3, -0.04, -0.85, 0, -s * 0.32, 'accent'); // swept twin fins
+  });
+  add(head, slab(0.12, 0.3, 0.2, 0.26, 0.2, 0.12), 0, -0.14, 0.32, -0.3);              // muzzle
+  add(head, slab(0.34, 0.06, 0.24, 0.05, 0.14), 0, -0.22, 0.24);                       // chin guard
+
+  // legs: long digitigrade-leaning legs with a slight crouch
+  [-1, 1].forEach(function (s) {
+    var th = joint(s < 0 ? 'thighR' : 'thighL', hips, s * 0.28, 0.04, 0); th.rotation.x = -0.18;
+    add(th, slab(0.24, 0.3, 0.38, 0.44, 1.7), 0, -1.76, 0);
+    add(th, slab(0.06, 0.34, 0.06, 0.4, 1.1), s * 0.2, -1.4, 0, 0, 0, 0, 'accent');          // thigh rail
+    var kn = joint(s < 0 ? 'kneeR' : 'kneeL', th, 0, -1.78, 0.04); kn.rotation.x = 0.32;
+    add(kn, slab(0.22, 0.14, 0.3, 0.18, 0.5, 0.14), 0, -0.16, 0.2, 0, 0, 0, 'accent');       // knee guard
+    add(kn, slab(0.2, 0.26, 0.34, 0.4, 1.8, 0.08), 0, -1.86, -0.02);
+    add(kn, slab(0.04, 0.24, 0.04, 0.52, 1.2, -0.2), 0, -1.56, -0.28, 0, 0, 0, 'accent');    // calf blade
+    var an = joint(s < 0 ? 'ankleR' : 'ankleL', kn, 0, -1.9, 0); an.rotation.x = -0.14;
+    add(an, slab(0.3, 0.84, 0.24, 0.4, 0.24, 0.14), 0, -0.24, 0.18);                         // foot
+    add(an, slab(0.05, 0.3, 0.02, 0.08, 0.2, 0.12), 0, -0.24, 0.62, 0.3, 0, 0, 'accent');    // toe spur
   });
 
   head.traverse(function (o) { o.userData.inHead = true; });
@@ -823,7 +832,7 @@ function buildMecha(THREE) {
 }
 
 
-  var COL = { hull: 0xb4c93e, accent: 0xe0913a, core: 0xe0913a, visor: 0xcfe050, fill: 0x18122a, scan: 0xf4ffc2 };
+  var COL = { hull: 0xa48cff, accent: 0xb4c93e, core: 0xe0913a, visor: 0xcfe050, fill: 0x16102a, scan: 0xeaffb0 };
   function unit(opts) {
     var scene = new THREE.Scene(), u = buildMecha(THREE);
     var fill = new THREE.MeshBasicMaterial({ color: COL.fill, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
@@ -860,9 +869,9 @@ function buildMecha(THREE) {
       v.root.rotation.y = 0.5 + t * 0.35;
       v.floor.rotation.y = -t * 0.1;
       // idle: breathing torso, slight head track, arms swing a touch
-      v.parts.torso.rotation.x = Math.sin(t * 1.3) * 0.025;
+      v.parts.torso.rotation.x = 0.16 + Math.sin(t * 1.3) * 0.025;
       v.parts.head.rotation.y = Math.sin(t * 0.7) * 0.35;
-      v.parts.armL.rotation.x = Math.sin(t * 1.1) * 0.06; v.parts.armR.rotation.x = -Math.sin(t * 1.1) * 0.06;
+      v.parts.armL.rotation.x = -0.2 + Math.sin(t * 1.1) * 0.06; v.parts.armR.rotation.x = -0.2 - Math.sin(t * 1.1) * 0.06;
       var h = ((t * 0.9) % 1.4) / 1.4 * 9.5 - 0.6; v.scan[0].constant = -h; v.scan[1].constant = h + 0.18;
       v.glow.core.opacity = 0.4 + Math.sin(t * 2.4) * 0.2;
     } };
@@ -875,7 +884,7 @@ function buildMecha(THREE) {
     v.floor.visible = false;
     return { scene: v.scene, cam: v.cam, update: function (t) {
       v.parts.head.rotation.y = Math.sin(t * 0.6) * 0.6;
-      v.parts.head.rotation.x = -0.18 + Math.sin(t * 0.9) * 0.08;
+      v.parts.head.rotation.x = -0.42 + Math.sin(t * 0.9) * 0.08;
       v.parts.neck.rotation.z = Math.sin(t * 0.45) * 0.05;
       var h = hp.y - 2.2 + ((t * 0.45) % 1) * 3.4; v.scan[0].constant = -h; v.scan[1].constant = h + 0.1;
       v.glow.visor.color.setHex(Math.sin(t * 3) > 0.92 ? 0xffffff : COL.visor);
