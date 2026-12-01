@@ -359,7 +359,7 @@ a { color: inherit; }
 /* ---------- hangar bays: Services and Contact open like bay doors as they scroll in ----------
    Built by script only when motion is allowed, so no-JS and reduced-motion visitors get the open page. */
 .bayed { position: relative; padding-top: var(--lintel); }
-.bay { position: absolute; left: 0; right: 0; top: 0; height: var(--bay-h); z-index: 6; pointer-events: none; --steel: #3b3157; --steel-hi: #5c4f80; --steel-lo: #0f0b18; }
+.bay { position: absolute; left: 0; right: 0; top: 0; height: var(--bay-h); z-index: 6; pointer-events: none; overflow: hidden; overflow: clip; --steel: #3b3157; --steel-hi: #5c4f80; --steel-lo: #0f0b18; }
 .bay-doors { position: absolute; inset: 0; overflow: hidden; }
 .bay.open .leafw, .bay.open .vent, .bay.open .bay-dark { visibility: hidden; }
 /* the hangar interior: dark, lit from the seam, fades as the doors run so the section resolves behind them */
@@ -424,7 +424,7 @@ a { color: inherit; }
 .lintel::after { content: ""; position: absolute; left: 0; right: 0; bottom: 5px; height: 1px; background: rgba(127, 140, 45, 0.45); }
 .gears { position: absolute; top: 0; width: 250px; height: 104px; transform-origin: 0 0; transform: scale(var(--k)); }
 .gears.l { left: 0; }
-.gears.r { right: 0; transform-origin: 100% 0; transform: scale(calc(var(--k) * -1), var(--k)); }
+.gears.r { right: 0; transform-origin: 100% 0; transform: translateX(calc(-250px * var(--k))) scale(calc(var(--k) * -1), var(--k)); }
 .gears svg { position: absolute; overflow: visible; }
 .gears .motor { position: absolute; left: 150px; top: 28px; width: 96px; height: 62px; background: linear-gradient(180deg, #2a2140, #120d1d); border: 1px solid #07050c; border-radius: 3px; }
 .gears .motor::before { content: ""; position: absolute; inset: 8px 10px 8px 40px; background: repeating-linear-gradient(90deg, #3b3157 0 3px, #120d1d 3px 6px); }
